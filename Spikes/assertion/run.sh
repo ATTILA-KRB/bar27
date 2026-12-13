@@ -1,5 +1,5 @@
 #!/bin/bash
-# Construit un .app minimal signé Developer ID, l'exécute et capture la barre avant/pendant/après.
+# Builds a minimal .app signed with Developer ID, runs it and captures the menu bar before/during/after.
 set -euo pipefail
 cd "$(dirname "$0")"; OUT=build/Bar27Spike.app; rm -rf build; mkdir -p "$OUT/Contents/MacOS" shots
 swiftc -O -o "$OUT/Contents/MacOS/Bar27Spike" main.swift
@@ -12,13 +12,13 @@ PL
 ID=$(security find-identity -v -p codesigning | awk "/Developer ID Application/{print \$2; exit}")
 codesign --force --options runtime --timestamp=none -s "$ID" "$OUT" && codesign -dv "$OUT" 2>&1 | rg 'Authority=Developer|TeamIdentifier'
 LOG=$PWD/shots/log.txt; rm -f "$LOG" shots/*.png
-# Capture via ScreenCaptureKit des fenêtres de MenuBarAgent : marche même en plein écran.
+# ScreenCaptureKit capture of the MenuBarAgent windows: works even in full screen.
 CAP=build/mba-capture; swiftc -O -o "$CAP" ../mba-capture.swift 2>/dev/null
 shot() { "$CAP" "shots/$1" >/dev/null; }
-shot 0-avant
+shot 0-before
 open -n "$OUT" --args "$LOG"
 for i in $(seq 1 40); do rg -q ACTIVE "$LOG" 2>/dev/null && break; sleep 0.1; done
-sleep 0.6; shot 1-pendant
+sleep 0.6; shot 1-during
 for i in $(seq 1 80); do rg -q RELEASED "$LOG" 2>/dev/null && break; sleep 0.1; done
-sleep 0.6; shot 2-apres
+sleep 0.6; shot 2-after
 cat "$LOG"

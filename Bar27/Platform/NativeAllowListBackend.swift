@@ -72,8 +72,8 @@ enum NativeAllowListBackend {
         array = on.array
         if !off.changed.isEmpty || !on.changed.isEmpty {
             try write(array)
-            if !off.changed.isEmpty { logger.notice("Éteintes : \(off.changed.sorted().joined(separator: " "), privacy: .public)") }
-            if !on.changed.isEmpty { logger.notice("Rallumées : \(on.changed.sorted().joined(separator: " "), privacy: .public)") }
+            if !off.changed.isEmpty { logger.notice("Turned off: \(off.changed.sorted().joined(separator: " "), privacy: .public)") }
+            if !on.changed.isEmpty { logger.notice("Turned back on: \(on.changed.sorted().joined(separator: " "), privacy: .public)") }
         }
         let final = TrackedApplications.allowedStates(in: array)
         recorded = recorded.intersection(concealed).filter { final[$0] == false }
@@ -96,7 +96,7 @@ enum NativeAllowListBackend {
     /// Rallume tout ce que Bar27 a éteint (lancement, fin, « Tout afficher »).
     static func releaseAll() {
         guard !recorded.isEmpty else { return }
-        do { try apply(concealed: []) } catch { logger.error("releaseAll : \(String(describing: error), privacy: .public)") }
+        do { try apply(concealed: []) } catch { logger.error("releaseAll: \(String(describing: error), privacy: .public)") }
     }
 
     // MARK: Préférences avec conteneur

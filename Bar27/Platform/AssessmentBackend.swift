@@ -84,16 +84,16 @@ enum AssessmentBackend {
             }
         } catch {
             _ = assertion.perform(invalidateSelector)
-            logger.error("Activation échouée : \(String(describing: error), privacy: .public)")
+            logger.error("Activation failed: \(String(describing: error), privacy: .public)")
             throw error
         }
-        logger.info("Assertion active (\(allowedBundleIDs.count) apps autorisées, \(Int(Date().timeIntervalSince(start) * 1000)) ms)")
+        logger.info("Assertion active (\(allowedBundleIDs.count) apps allowed, \(Int(Date().timeIntervalSince(start) * 1000)) ms)")
         return ConcealmentToken(assertion: assertion, allowedBundleIDs: allowedBundleIDs)
     }
 
     static func invalidate(_ token: ConcealmentToken) {
         _ = token.assertion.perform(invalidateSelector)
-        logger.info("Assertion relâchée")
+        logger.info("Assertion released")
     }
 }
 

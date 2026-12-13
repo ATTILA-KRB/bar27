@@ -1,6 +1,6 @@
 #!/bin/bash
-# Usage : [HOVER=NO] [HOVER_X=x|clock] [EXPECT=none] scripts/verify-hover.sh
-# Méthode de secours : survol d'une zone vide de la barre → révélation, puis re-masquage (3 s) une fois sorti.
+# Usage: [HOVER=NO] [HOVER_X=x|clock] [EXPECT=none] scripts/verify-hover.sh
+# Fallback method: hovering an empty area of the menu bar reveals, then hides again (3 s) once the pointer has left.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 T=${1:-com.openai.codex}
@@ -12,20 +12,20 @@ START=$(date '+%Y-%m-%d %H:%M:%S')
 build/Bar27.app/Contents/MacOS/Bar27 -LayoutPath "$L" -HidingBackend assessment -AutoRehideDelay 3 -RevealOnHover ${HOVER:-YES} -Onboarded YES &
 APP=$!
 sleep 3
-# Zone vide cherchée à chaque fois : elle dépend des menus de l'app au premier plan.
+# The empty area is looked up every time: it depends on the frontmost app's menus.
 [ -x build/empty-x ] || swiftc -O -o build/empty-x Spikes/empty-x.swift 2>/dev/null
-# HOVER_X=clock : centre de l'horloge mesuré masquage actif (les icônes se décalent sous assertion).
+# HOVER_X=clock: center of the clock, measured while hiding is active (icons shift under the assertion).
 if [ "${HOVER_X:-}" == clock ]; then
     X=$(build/Bar27.app/Contents/MacOS/Bar27 --dump-items | python3 -c 'import json,sys;i=[i for i in json.load(sys.stdin)["items"] if i["id"].startswith("com.apple.MenuBarAgent")];c=max(i,key=lambda i:int(i["x"]));print(int(c["x"])+int(c["w"])//2)')
 else
     X=${HOVER_X:-$(build/empty-x)}
 fi
-echo "Survol x=$X"
+echo "Hover x=$X"
 build/warp "$X" 10; sleep 1.5
 build/warp 700 500; sleep 5
 kill $APP; wait $APP 2>/dev/null
-P=$(log show --start "$START" --style compact --info --predicate 'subsystem == "com.attila-krb.Bar27" AND category == "ConcealmentController"' 2>/dev/null | rg -o 'Plan appliqué :.*' | sed 's/Plan appliqué : *//; s/^$/(rien)/' | paste -sd '>' -)
-echo "Séquence : $P"
-# EXPECT=none : contrôle négatif (option coupée, ou HOVER_X sur une icône) → jamais révélé.
-WANT="$T>(rien)>$T"; [ "${EXPECT:-reveal}" == none ] && WANT="$T"
-[ "$P" == "$WANT" ] && echo "RÉSULTAT : OK" || { echo "RÉSULTAT : ÉCHEC (attendu $WANT)"; exit 1; }
+P=$(log show --start "$START" --style compact --info --predicate 'subsystem == "com.attila-krb.Bar27" AND category == "ConcealmentController"' 2>/dev/null | rg -o 'Plan applied:.*' | sed 's/Plan applied: *//; s/^$/(nothing)/' | paste -sd '>' -)
+echo "Sequence: $P"
+# EXPECT=none: negative control (option off, or HOVER_X on an icon) → never revealed.
+WANT="$T>(nothing)>$T"; [ "${EXPECT:-reveal}" == none ] && WANT="$T"
+[ "$P" == "$WANT" ] && echo "RESULT: OK" || { echo "RESULT: FAILED (expected $WANT)"; exit 1; }

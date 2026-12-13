@@ -15,5 +15,5 @@ for x in stride(from: 0.0, through: width, by: 8) {
     if empty(x) { if start == nil { start = x } } else if let s = start { if best == nil || x - s > best!.1 - best!.0 { best = (s, x) }; start = nil }
 }
 if let s = start, best == nil || width - s > best!.1 - best!.0 { best = (s, width) }
-guard let b = best else { print("AUCUNE"); exit(1) }
+guard let b = best else { print("NONE"); exit(1) }
 print(Int((b.0 + b.1) / 2))

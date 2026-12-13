@@ -1,5 +1,6 @@
 #!/bin/bash
-# Construit Bar27 en Release (sauf --no-build : installe build/Bar27.app telle quelle, ex. notarisée), arrête l'instance en cours (SIGTERM : tout est rallumé) et installe dans /Applications.
+# Builds Bar27 in Release (unless --no-build: installs build/Bar27.app as is, e.g. notarized), stops the
+# running instance (SIGTERM: everything is turned back on) and installs into /Applications.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ "${1:-}" == "--no-build" ] || CONFIG=Release scripts/build.sh
@@ -10,4 +11,4 @@ codesign --verify --strict /Applications/Bar27.app
 spctl --assess --type execute -vv /Applications/Bar27.app 2>&1 | head -2 || true
 xcrun stapler validate /Applications/Bar27.app 2>&1 | tail -1 || true
 open /Applications/Bar27.app
-echo "Installé : /Applications/Bar27.app"
+echo "Installed: /Applications/Bar27.app"

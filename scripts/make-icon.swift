@@ -97,4 +97,4 @@ try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .
 try JSONSerialization.data(withJSONObject: ["info": ["author": "xcode", "version": 1]], options: .prettyPrinted)
     .write(to: root.appending(path: "Bar27/Assets.xcassets/Contents.json"))
 try png(pixels: 512).write(to: root.appending(path: "docs/logo.png"))
-print("Icône : \(set.path), docs/logo.png")
+print("Icon: \(set.path), docs/logo.png")
