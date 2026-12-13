@@ -4,17 +4,17 @@ import Bar27Core
 import OSLog
 import SwiftUI
 
-/// Assistant d'autorisation : ouvre le volet de Réglages Système et cale à côté de sa fenêtre
-/// un panneau avec l'icône de Bar27 à glisser dans la liste. Utile pour « Accès complet au disque »,
-/// qui n'a ni API de requête ni invite : l'app doit être ajoutée à la main.
-/// Il ne touche pas aux autorisations : il suit leur état et se ferme une fois l'accès accordé.
+/// Permission guide: opens the System Settings pane and docks next to its window
+/// a panel with the Bar27 icon to drag into the list. Useful for "Full Disk Access",
+/// which has no request API or prompt: the app must be added by hand.
+/// It doesn't touch permissions: it tracks their state and closes once access is granted.
 @MainActor
 final class PermissionGuide {
     static let shared = PermissionGuide()
 
     private static let logger = Logger(category: "PermissionGuide")
     private static let settingsBundleID = "com.apple.systempreferences"
-    /// Délai pour que Réglages s'ouvre ; au-delà, repli sur le Finder.
+    /// Delay for System Settings to open; beyond it, fall back to Finder.
     private static let launchTimeout: TimeInterval = 5
 
     private let model = GuideModel()
@@ -27,7 +27,7 @@ final class PermissionGuide {
 
     func show(_ pane: Permissions.Pane, isGranted: @escaping @MainActor () -> Bool) {
         Permissions.openSettings(pane)
-        // Sans Accessibilité, la fenêtre Réglages est illisible : on garde l'ancien repli.
+        // Without Accessibility, the System Settings window is unreadable: keep the old fallback.
         guard Permissions.accessibility else {
             Permissions.revealAppInFinder()
             return
@@ -62,7 +62,7 @@ final class PermissionGuide {
 
         guard let axFrame = Self.settingsWindowFrame() else {
             if sawSettingsWindow {
-                close() // Réglages fermé par l'utilisateur.
+                close() // System Settings closed by the user.
             } else if Date().timeIntervalSince(startedAt) > Self.launchTimeout {
                 Self.logger.error("System Settings window not found, falling back to the Finder")
                 Permissions.revealAppInFinder()
@@ -72,7 +72,7 @@ final class PermissionGuide {
         }
         sawSettingsWindow = true
 
-        // Le panneau flotte au-dessus de tout : on le cache quand l'utilisateur passe à une autre app.
+        // The panel floats above everything: hide it when the user switches to another app.
         let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         guard front == Self.settingsBundleID || front == Bundle.main.bundleIdentifier || grantedAt != nil else {
             panel.orderOut(nil)
@@ -86,11 +86,11 @@ final class PermissionGuide {
         let (frame, placement) = GuidePlacement.frame(panel: size, beside: window, in: screen.visibleFrame)
         if model.placement != placement { model.placement = placement }
         if panel.frame != frame { panel.setFrame(frame, display: true) }
-        // Réglages peut s'ouvrir sur un autre espace : `.moveToActiveSpace` y ramène le panneau à l'affichage.
+        // System Settings may open on another space: `.moveToActiveSpace` brings the panel back when shown.
         if !panel.isVisible || !panel.isOnActiveSpace { panel.orderFrontRegardless() }
     }
 
-    /// Cadre AX (origine haut-gauche) de la fenêtre principale de Réglages Système.
+    /// AX frame (top-left origin) of the main System Settings window.
     private static func settingsWindowFrame() -> CGRect? {
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: settingsBundleID).first else { return nil }
         let element = AXUIElementCreateApplication(app.processIdentifier)
@@ -132,7 +132,7 @@ final class PermissionGuide {
     }
 }
 
-/// Panneau sans bordure qui peut devenir clé (bouton Fermer) sans activer Bar27.
+/// Borderless panel that can become key (Close button) without activating Bar27.
 private final class GuidePanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
@@ -186,7 +186,7 @@ private struct GuideView: View {
     }
 }
 
-/// Icône de Bar27 glissable : dépose l'URL du bundle, comme un glisser depuis le Finder.
+/// Draggable Bar27 icon: drops the bundle URL, like a drag from Finder.
 private struct AppDragSource: NSViewRepresentable {
     func makeNSView(context: Context) -> AppDragSourceView { AppDragSourceView() }
     func updateNSView(_ view: AppDragSourceView, context: Context) {}

@@ -3,14 +3,14 @@ import ServiceManagement
 
 enum LoginItem {
     static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
-    /// Enregistré, mais l'utilisateur doit l'autoriser dans Réglages Système.
+    /// Registered, but the user must allow it in System Settings.
     static var needsApproval: Bool { SMAppService.mainApp.status == .requiresApproval }
 
     static func set(_ enabled: Bool) throws {
         if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
     }
 
-    /// Réglage depuis le menu : l'échec ou l'autorisation manquante sont signalés (ils passaient sous silence).
+    /// Setting from the menu: failure or missing authorization is reported (they used to pass silently).
     @MainActor static func toggleReportingProblems() {
         let alert = NSAlert()
         do {

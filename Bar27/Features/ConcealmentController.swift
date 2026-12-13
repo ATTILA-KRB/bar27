@@ -3,16 +3,16 @@ import Bar27Core
 import Observation
 import OSLog
 
-/// Méthode de masquage effectivement utilisée.
+/// Concealment method actually in use.
 enum HidingBackend: String, CaseIterable {
-    /// Interrupteur natif « Autoriser dans la barre des menus » : propre, clics système intacts,
-    /// mais exige l'accès complet au disque (conteneur Centre de contrôle protégé, sans invite).
+    /// Native "Allow in the menu bar" switch: clean, system clicks intact,
+    /// but requires Full Disk Access (protected Control Center container, no prompt).
     case native
-    /// Assertion « assessment mode » : aucune permission en plus, clics système relayés.
+    /// "Assessment mode" assertion: no extra permission, system clicks relayed.
     case assessment
 }
 
-/// Traduit layout + état de révélation en masquage, et le tient à jour.
+/// Translates layout + reveal state into concealment, and keeps it up to date.
 @MainActor
 @Observable
 final class ConcealmentController {
@@ -20,14 +20,14 @@ final class ConcealmentController {
     private(set) var layout: Layout
     private(set) var lastScan: ItemProvider.Scan?
     private(set) var concealed: [String] = []
-    /// Apps à masquer, lancées, que l'interrupteur natif ne peut pas éteindre (éléments système
-    /// comme Spotlight, ou icône pas encore suivie par MenuBarAgent) : elles restent visibles.
+    /// Apps to hide, running, that the native switch cannot turn off (system items
+    /// such as Spotlight, or an icon not yet tracked by MenuBarAgent): they stay visible.
     private(set) var unconcealable: [String] = []
     private(set) var lastError: String?
     private(set) var backend: HidingBackend = .assessment
     private(set) var bridgedClicks = 0
 
-    /// Préférence utilisateur ; `nil` = automatique (natif si accessible).
+    /// User preference; `nil` = automatic (native if accessible).
     var preferredBackend: HidingBackend? {
         didSet {
             UserDefaults.standard.set(preferredBackend?.rawValue, forKey: Keys.backend)
@@ -35,7 +35,7 @@ final class ConcealmentController {
         }
     }
 
-    /// Révéler au survol d'une zone vide de la barre.
+    /// Reveal when hovering an empty area of the bar.
     var revealOnHover: Bool {
         didSet {
             UserDefaults.standard.set(revealOnHover, forKey: Keys.revealOnHover)
@@ -43,8 +43,8 @@ final class ConcealmentController {
         }
     }
 
-    /// En natif, masquer aussi les éléments système hors interrupteur (Spotlight…) par l'assertion.
-    /// Prix : clics système relayés tant que l'assertion tient (l'icône de Bar27 reste, vérifié le 15/11/2026).
+    /// In native mode, also hide system items outside the switch (Spotlight…) via the assertion.
+    /// Cost: system clicks are relayed while the assertion holds (Bar27's icon stays, verified 2026-11-15).
     var concealSystemItems: Bool {
         didSet {
             UserDefaults.standard.set(concealSystemItems, forKey: Keys.concealSystemItems)
@@ -52,7 +52,7 @@ final class ConcealmentController {
         }
     }
 
-    /// Délai de re-masquage après révélation (s) ; 0 = jamais.
+    /// Re-hide delay after a reveal (s); 0 = never.
     var autoRehideDelay: TimeInterval {
         didSet { UserDefaults.standard.set(autoRehideDelay, forKey: Keys.autoRehide) }
     }
@@ -70,8 +70,8 @@ final class ConcealmentController {
     @ObservationIgnored private let selfBundleID: String
     @ObservationIgnored private let logger = Logger(category: "ConcealmentController")
     @ObservationIgnored private var backendTimer: Timer?
-    /// Écriture native en échec alors que la lecture passe : on reste en secours jusqu'au relancement,
-    /// sinon le contrôle périodique rebasculerait en natif et échouerait en boucle.
+    /// Native write failed although reading works: stay on the fallback until relaunch,
+    /// otherwise the periodic check would switch back to native and fail in a loop.
     @ObservationIgnored private var nativeWriteFailed = false
     @ObservationIgnored private lazy var hoverRevealer = HoverRevealer { [weak self] in
         guard let self, self.state == .collapsed else { return }
@@ -88,7 +88,7 @@ final class ConcealmentController {
         static let concealSystemItems = "ConcealSystemItems"
     }
 
-    /// Mode démo : données fictives, rien n'est lu, masqué ni sauvegardé.
+    /// Demo mode: fake data, nothing is read, hidden or saved.
     let isDemo: Bool
 
     init(store: LayoutStore, selfBundleID: String, demo: Bool = false) {
@@ -97,17 +97,17 @@ final class ConcealmentController {
         self.isDemo = demo
         self.layout = demo ? DemoMode.layout : store.load()
         self.preferredBackend = UserDefaults.standard.string(forKey: Keys.backend).flatMap(HidingBackend.init(rawValue:))
-        // `double(forKey:)` convertit aussi les chaînes du domaine d'arguments (`-AutoRehideDelay 3`).
+        // `double(forKey:)` also converts strings from the arguments domain (`-AutoRehideDelay 3`).
         self.revealOnHover = UserDefaults.standard.object(forKey: Keys.revealOnHover) == nil ? true : UserDefaults.standard.bool(forKey: Keys.revealOnHover)
         self.concealSystemItems = UserDefaults.standard.bool(forKey: Keys.concealSystemItems)
         self.autoRehideDelay = UserDefaults.standard.object(forKey: Keys.autoRehide) == nil ? 10 : UserDefaults.standard.double(forKey: Keys.autoRehide)
     }
 
-    // MARK: Cycle de vie
+    // MARK: Lifecycle
 
     func start() {
         if isDemo { return }
-        // Un plantage précédent a pu laisser des apps éteintes : on les rallume d'abord.
+        // A previous crash may have left apps turned off: turn them back on first.
         if NativeAllowListBackend.isAvailable { NativeAllowListBackend.releaseAll() }
         backend = resolvedBackend()
         logger.info("Backend: \(self.backend.rawValue, privacy: .public)")
@@ -115,15 +115,15 @@ final class ConcealmentController {
         let workspace = NSWorkspace.shared.notificationCenter
         observe(workspace, NSWorkspace.didLaunchApplicationNotification) { controller in
             controller.apply()
-            // En natif, une app n'est suivie par MenuBarAgent qu'une fois son icône créée.
+            // In native mode, an app is only tracked by MenuBarAgent once its icon has been created.
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak controller] in controller?.apply() }
         }
         observe(workspace, NSWorkspace.didTerminateApplicationNotification) { $0.apply() }
         observe(.default, NSApplication.didChangeScreenParametersNotification) { $0.refreshSystemFrames() }
-        // `-DisableClickBridge YES` : contrôle négatif de scripts/verify-click-bridge.sh.
+        // `-DisableClickBridge YES`: negative control for scripts/verify-click-bridge.sh.
         if !UserDefaults.standard.bool(forKey: "DisableClickBridge") { clickBridge.start() }
         if revealOnHover { hoverRevealer.start() }
-        // Accès complet au disque accordé (ou retiré) en cours de route : on change de méthode sans relancer.
+        // Full Disk Access granted (or revoked) midway: switch method without relaunching.
         backendTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.switchBackendIfNeeded() }
         }
@@ -180,9 +180,9 @@ final class ConcealmentController {
 
     var nativeAvailable: Bool { NativeAllowListBackend.isAvailable }
 
-    // MARK: Application du plan
+    // MARK: Applying the plan
 
-    /// Recalcule le plan et l'applique. Les appels rapprochés sont fusionnés.
+    /// Recomputes the plan and applies it. Calls close together are coalesced.
     func apply() {
         if isDemo { return }
         if applyTask != nil {
@@ -200,19 +200,19 @@ final class ConcealmentController {
     }
 
     private func applyOnce() async {
-        // Pendant un relais, l'assertion est levée exprès ; bridgeClick rappelle apply().
+        // During a relay the assertion is deliberately lifted; bridgeClick calls apply() again.
         guard !bridging else { return }
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         switch backend {
         case .native:
             do {
-                // En natif l'interrupteur est persistant : on éteint aussi les apps non lancées.
+                // In native mode the switch is persistent: also turn off apps that are not running.
                 let wanted = Set(layout.sections.filter { Self.isConcealed($0.value, in: state) }.keys)
                     .subtracting([selfBundleID, menuBarAgentBundleID])
                 let untracked = try NativeAllowListBackend.apply(concealed: wanted)
                 lastError = nil
                 let residue = untracked.intersection(running)
-                // Éléments système (Spotlight…) hors interrupteur : assertion pour eux seuls, si demandé.
+                // System items (Spotlight…) outside the switch: assertion for them alone, if requested.
                 var assisted = Set<String>()
                 if concealSystemItems, !residue.isEmpty {
                     let residueLayout = Layout(sections: Dictionary(uniqueKeysWithValues: residue.map { ($0, Section.hidden) }))
@@ -236,8 +236,8 @@ final class ConcealmentController {
         case .assessment:
             await applyFullAssertion(running: running)
         }
-        // Les items système bougent quand des apps (dis)paraissent, y compris par l'interrupteur
-        // natif sans changement d'assertion : cadres périmés = clics relayés à tort ou perdus.
+        // System items move when apps appear/disappear, including via the native switch
+        // without an assertion change: stale frames = clicks wrongly relayed or lost.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.refreshSystemFrames() }
     }
 
@@ -249,7 +249,7 @@ final class ConcealmentController {
         }
     }
 
-    /// Méthode de secours seule : l'assertion porte tout le layout.
+    /// Fallback method only: the assertion carries the whole layout.
     private func applyFullAssertion(running: Set<String>) async {
         let plan = ConcealmentPlanner.plan(layout: layout, state: state, runningBundleIDs: running, selfBundleID: selfBundleID)
         guard await applyAssertion(plan) else { return }
@@ -259,7 +259,7 @@ final class ConcealmentController {
         logger.info("Plan applied: \(self.concealed.joined(separator: ", "), privacy: .public)")
     }
 
-    /// Pose (ou lève, `nil`) l'assertion. Rend `false` si elle n'a pas pu être posée.
+    /// Sets (or lifts, `nil`) the assertion. Returns `false` if it could not be set.
     private func applyAssertion(_ plan: ConcealmentPlan?) async -> Bool {
         guard plan?.allowedBundleIDs != token?.allowedBundleIDs else { return true }
         let previous = token
@@ -269,7 +269,7 @@ final class ConcealmentController {
                 return false
             }
             do {
-                // Nouvelle assertion active AVANT de relâcher l'ancienne : pas de clignotement.
+                // New assertion active BEFORE releasing the old one: no flicker.
                 token = try await AssessmentBackend.activate(allowedBundleIDs: plan.allowedBundleIDs)
             } catch {
                 lastError = String(describing: error)
@@ -300,7 +300,7 @@ final class ConcealmentController {
         }
     }
 
-    /// Remet tout en « visible ».
+    /// Puts everything back to "visible".
     func resetLayout() {
         layout = isDemo ? DemoMode.layout : Layout()
         if isDemo { return }
@@ -325,10 +325,10 @@ final class ConcealmentController {
         }
     }
 
-    // MARK: Relais de clic (assertion seulement)
+    // MARK: Click relay (assertion only)
 
-    /// Mesures Ice (macOS 27.0, 16 essais) : levée de 40 ms → 6 clics perdus, 60 ms → 1,
-    /// 80–120 ms → 0. 120 ms garde la marge et finit avant l'apparition du panneau (~166 ms).
+    /// Ice measurements (macOS 27.0, 16 trials): 40 ms lift → 6 lost clicks, 60 ms → 1,
+    /// 80–120 ms → 0. 120 ms keeps a margin and finishes before the panel appears (~166 ms).
     static var liftDuration: Duration {
         let stored = UserDefaults.standard.integer(forKey: "ClickLiftMilliseconds")
         return .milliseconds(stored > 0 ? min(max(stored, 30), 2000) : 120)
@@ -337,14 +337,14 @@ final class ConcealmentController {
     private func bridgeClick(at location: CGPoint, item: SystemItem) async {
         let start = ContinuousClock.now
         let name = item.identifier ?? "?"
-        // 1. AXPress : rien n'est levé, la barre ne bouge pas (pas de flash ni de décalage).
+        // 1. AXPress: nothing is lifted, the bar does not move (no flash or shift).
         if ClickBridgeRule.canPress(item), let identifier = item.identifier,
            await Task.detached(operation: { ItemProvider.pressSystemItem(identifier) }).value {
             bridgedClicks += 1
             logger.info("Click relayed by AXPress (\(name, privacy: .public)) in \(String(describing: start.duration(to: .now)), privacy: .public)")
             return
         }
-        // 2. Levée + rejeu (horloge, ou AXPress refusé).
+        // 2. Lift + replay (clock, or AXPress refused).
         guard let current = token, !bridging else {
             ClickBridge.replayClick(at: location)
             return
@@ -354,10 +354,10 @@ final class ConcealmentController {
         AssessmentBackend.invalidate(current)
         token = nil
         clickBridge.state.withLock { $0.assertionActive = false }
-        // MenuBarAgent ignore un clic qui arrive avant la levée effective (≥ 30 ms). La levée
-        // réaffiche ce que l'assertion masquait et décale ET renumérote les items système :
-        // on rejoue sur l'item retrouvé par identifiant, une fois la barre stabilisée, pas aux
-        // coordonnées ni au rang d'origine.
+        // MenuBarAgent ignores a click that arrives before the lift takes effect (≥ 30 ms). The lift
+        // re-shows what the assertion was hiding and shifts AND renumbers the system items:
+        // we replay on the item found again by identifier, once the bar has stabilized, not at the
+        // original coordinates or rank.
         let target = await Self.relocatedClick(location, item: item, before: before)
         ClickBridge.replayClick(at: target)
         try? await Task.sleep(for: Self.liftDuration)
@@ -368,10 +368,10 @@ final class ConcealmentController {
         apply()
     }
 
-    /// Attend que la barre se recompose après la levée, puis transpose le clic dans le nouveau
-    /// cadre de l'item. Mesuré (27.0.1) : la recomposition (Spotlight, « À l'écoute »…) arrive
-    /// 90 à 340 ms après la levée ; un clic rejoué pendant ce temps est souvent perdu. Stable =
-    /// deux lectures identiques après un changement ; plafond 450 ms si rien ne bouge.
+    /// Waits for the bar to recompose after the lift, then maps the click into the item's new
+    /// frame. Measured (27.0.1): recomposition (Spotlight, "Now Playing"…) happens
+    /// 90 to 340 ms after the lift; a click replayed during that time is often lost. Stable =
+    /// two identical readings after a change; 450 ms cap if nothing moves.
     private static func relocatedClick(_ location: CGPoint, item: SystemItem, before: [SystemItem]) async -> CGPoint {
         let deadline = ContinuousClock.now + .milliseconds(450)
         var previous = before
@@ -389,7 +389,7 @@ final class ConcealmentController {
         return ClickBridgeRule.replayPoint(click: location, from: item.frame, to: current)
     }
 
-    // MARK: Re-masquage automatique
+    // MARK: Automatic re-hide
 
     private func scheduleRehide() {
         rehideTimer?.invalidate()

@@ -13,12 +13,12 @@ nonisolated(unsafe) private let sample: [Any] = [key("a"), value("a", true), adh
 
 @Test func togglesOnlyIsAllowedAndKeepsTheRest() throws {
     let (result, changed) = TrackedApplications.settingAllowed(false, for: ["a", "b", "zz"], in: sample)
-    #expect(changed == ["a"], "b déjà éteint, zz absent")
+    #expect(changed == ["a"], "b already off, zz absent")
     #expect(TrackedApplications.allowedStates(in: result) == ["a": false, "b": false, "c": true])
     #expect(result.count == sample.count)
     let a = try #require(result[1] as? [String: Any])
     #expect(a["menuItemLocations"] != nil && a["location"] != nil)
-    #expect((result[3] as? [String: Any])?["isAllowed"] as? Bool == true, "entrée adhoc intacte")
+    #expect((result[3] as? [String: Any])?["isAllowed"] as? Bool == true, "ad hoc entry untouched")
 }
 
 @Test func roundTripsBinaryPlist() throws {
@@ -29,15 +29,15 @@ nonisolated(unsafe) private let sample: [Any] = [key("a"), value("a", true), adh
 
 @Test func resolvesHelperToContainingTrackedApp() {
     let states = ["com.google.GeminiMacOS": true, "a": false]
-    #expect(TrackedApplications.trackedKey(for: "a", states: states, containers: ["com.google.GeminiMacOS"]) == "a", "suivie elle-même")
+    #expect(TrackedApplications.trackedKey(for: "a", states: states, containers: ["com.google.GeminiMacOS"]) == "a", "tracked itself")
     #expect(TrackedApplications.trackedKey(for: "com.google.GeminiMacOS.launcher", states: states, containers: ["com.google.GeminiMacOS"]) == "com.google.GeminiMacOS")
-    #expect(TrackedApplications.trackedKey(for: "com.apple.campo", states: states, containers: []) == nil, "élément système non suivi")
+    #expect(TrackedApplications.trackedKey(for: "com.apple.campo", states: states, containers: []) == nil, "system item not tracked")
 }
 
 @Test func planNeverTouchesUserChoices() {
-    // b a été éteint par l'utilisateur (non enregistré) : jamais rallumé.
+    // b was turned off by the user (not recorded): never turned back on.
     let plan = NativeTogglePlan.make(concealed: ["a", "new"], states: ["a": true, "b": false, "c": false], recorded: ["c"])
     #expect(plan.toDisallow == ["a"])
-    #expect(plan.toAllow == ["c"], "c éteint par Bar27 et plus masqué → rallumé")
+    #expect(plan.toAllow == ["c"], "c turned off by Bar27 and no longer hidden → turned back on")
     #expect(plan.untracked == ["new"])
 }

@@ -1,7 +1,7 @@
 import Carbon.HIToolbox
 import OSLog
 
-/// Raccourci global via Carbon (aucune permission requise). Défaut : ⌃⌥⌘B.
+/// Global shortcut via Carbon (no permission required). Default: ⌃⌥⌘B.
 @MainActor
 final class HotKey {
     private var ref: EventHotKeyRef?

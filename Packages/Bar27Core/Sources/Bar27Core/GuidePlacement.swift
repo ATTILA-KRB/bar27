@@ -1,13 +1,13 @@
 import CoreGraphics
 
-/// Placement de l'assistant d'autorisation à côté de la fenêtre Réglages Système.
-/// Coordonnées Cocoa (origine en bas à gauche), comme `NSScreen.visibleFrame`.
+/// Placement of the permission guide next to the System Settings window.
+/// Cocoa coordinates (origin at bottom left), like `NSScreen.visibleFrame`.
 public enum GuidePlacement: Equatable, Sendable {
     case left, right, inside
 
-    /// Côté gauche si la place suffit (la liste est à droite de la barre latérale : la flèche y
-    /// pointe), sinon côté droit, sinon en bas, à l'intérieur de la fenêtre. Centré verticalement
-    /// sur la fenêtre, toujours ramené dans l'écran.
+    /// Left side if there is enough room (the list is to the right of the sidebar: the arrow
+    /// points at it), otherwise right side, otherwise at the bottom, inside the window. Vertically centered
+    /// on the window, always clamped to the screen.
     public static func frame(panel size: CGSize, beside window: CGRect, in screen: CGRect, gap: CGFloat = 12) -> (CGRect, GuidePlacement) {
         let placement: GuidePlacement
         var origin: CGPoint
@@ -26,7 +26,7 @@ public enum GuidePlacement: Equatable, Sendable {
         return (CGRect(origin: origin, size: size), placement)
     }
 
-    /// AX donne un cadre en origine haut-gauche (écran principal) ; Cocoa en bas-gauche.
+    /// AX gives a frame with a top-left origin (main screen); Cocoa uses bottom-left.
     public static func cocoaRect(fromAX rect: CGRect, primaryScreenHeight: CGFloat) -> CGRect {
         CGRect(x: rect.minX, y: primaryScreenHeight - rect.maxY, width: rect.width, height: rect.height)
     }

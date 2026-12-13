@@ -1,7 +1,7 @@
-// Capture des fenêtres de MenuBarAgent via ScreenCaptureKit (même hors écran / plein écran).
+// Captures MenuBarAgent windows via ScreenCaptureKit (even offscreen / fullscreen).
 import ScreenCaptureKit
 import AppKit
-_ = NSApplication.shared  // initialise CoreGraphics (sinon CGS_REQUIRE_INIT)
+_ = NSApplication.shared  // initialize CoreGraphics (otherwise CGS_REQUIRE_INIT)
 let out = CommandLine.arguments[1]
 let sem = DispatchSemaphore(value: 0)
 Task {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Affectation persistée bundleID → section. Une app absente est `visible`.
+/// Persisted bundleID → section assignment. An absent app is `visible`.
 public struct Layout: Codable, Equatable, Sendable {
     public var version = 1
     public var sections: [String: Section]
@@ -18,7 +18,7 @@ public struct Layout: Codable, Equatable, Sendable {
     }
 }
 
-/// Lecture/écriture atomique du layout en JSON.
+/// Atomic read/write of the layout as JSON.
 public struct LayoutStore: Sendable {
     public let url: URL
 
@@ -31,7 +31,7 @@ public struct LayoutStore: Sendable {
         return LayoutStore(url: base.appending(path: bundleID).appending(path: "layout.json"))
     }
 
-    /// Un fichier absent ou illisible rend un layout vide : on ne masque rien plutôt que de planter.
+    /// A missing or unreadable file yields an empty layout: hide nothing rather than crash.
     public func load() -> Layout {
         guard let data = try? Data(contentsOf: url), let layout = try? JSONDecoder().decode(Layout.self, from: data) else {
             return Layout()

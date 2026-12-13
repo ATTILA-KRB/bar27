@@ -3,12 +3,12 @@ import ApplicationServices
 import Bar27Core
 import OSLog
 
-/// Lit les items de la barre des menus via Accessibility (macOS 27).
+/// Reads the menu bar items via Accessibility (macOS 27).
 ///
-/// Chaque process publie ses items sous `AXExtrasMenuBar` ; MenuBarAgent publie les items
-/// système. Les appels AX bloquent : ils tournent hors du pool Swift, en parallèle, avec un
-/// délai court par process (une app figée ne doit pas retenir tout le balayage).
-/// Mesure phase 0 : 1,9 s en séquentiel sur 129 apps.
+/// Each process publishes its items under `AXExtrasMenuBar`; MenuBarAgent publishes the system
+/// items. AX calls block: they run outside the Swift pool, in parallel, with a short
+/// per-process timeout (a frozen app must not hold up the whole sweep).
+/// Phase 0 measurement: 1.9 s sequentially over 129 apps.
 enum ItemProvider {
     struct Scan: Sendable {
         let items: [MenuBarItem]
@@ -29,7 +29,7 @@ enum ItemProvider {
     static func scanSync() -> Scan {
         let start = Date()
         let selfPID = ProcessInfo.processInfo.processIdentifier
-        // Notre propre process est exclu : l'interroger depuis un autre fil attendrait le fil principal.
+        // Our own process is excluded: querying it from another thread would wait on the main thread.
         let apps = NSWorkspace.shared.runningApplications.filter { $0.processIdentifier != selfPID && $0.bundleIdentifier != nil }
         let collector = Collector()
         DispatchQueue.concurrentPerform(iterations: apps.count) { i in
@@ -46,15 +46,15 @@ enum ItemProvider {
         return Scan(items: items, duration: duration, unresponsive: unresponsive)
     }
 
-    /// Items système (un seul process, ~quelques ms) : identifiant stable + cadre. Sert au relais
-    /// de clics. Le rang n'est PAS stable (la levée de l'assertion insère « À l'écoute »,
-    /// Spotlight…) : on identifie un item par `AXIdentifier`, lu sur l'enfant AXMenuBarItem.
+    /// System items (a single process, ~a few ms): stable identifier + frame. Used for click
+    /// relay. The rank is NOT stable (lifting the assertion inserts "Now Playing",
+    /// Spotlight…): an item is identified by `AXIdentifier`, read on the AXMenuBarItem child.
     static func systemItems() -> [SystemItem] {
         systemElements().map { SystemItem(identifier: $0.identifier, frame: $0.frame) }
     }
 
-    /// AXPress sur l'item système `identifier`. Honoré par MenuBarAgent même sous assertion
-    /// (contrairement aux clics souris) ; `false` si l'item est introuvable ou refuse l'action.
+    /// AXPress on the system item `identifier`. Honored by MenuBarAgent even under assertion
+    /// (unlike mouse clicks); `false` if the item is not found or refuses the action.
     static func pressSystemItem(_ identifier: String) -> Bool {
         guard let target = systemElements().first(where: { $0.identifier == identifier }) else { return false }
         return AXUIElementPerformAction(target.element, kAXPressAction as CFString) == .success
@@ -68,8 +68,8 @@ enum ItemProvider {
               let children: [AXUIElement] = attribute(bar, kAXChildrenAttribute)
         else { return [] }
         return children.map { host in
-            // Chaque item est une vue hôte (AXHostingView) dont l'enfant AXMenuBarItem porte
-            // l'identifiant et l'action AXPress.
+            // Each item is a hosting view (AXHostingView) whose AXMenuBarItem child carries
+            // the identifier and the AXPress action.
             let inner = (attribute(host, kAXChildrenAttribute) as [AXUIElement]?)?.first
             let identifier: String? = inner.flatMap { attribute($0, kAXIdentifierAttribute) }
             return (identifier, frame(of: host) ?? .zero, inner ?? host)

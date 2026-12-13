@@ -1,15 +1,15 @@
 import AppKit
 
-/// Indices pour le re-masquage automatique (CGWindowList décrit encore les fenêtres sur 27).
+/// Hints for automatic re-hiding (CGWindowList still describes windows on 27).
 enum MenuState {
-    /// Un menu (niveau popUpMenu) est à l'écran : ne pas remasquer sous l'utilisateur.
+    /// A menu (popUpMenu level) is on screen: do not re-hide under the user.
     static var isMenuOpen: Bool {
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         let menuLevel = Int(CGWindowLevelForKey(.popUpMenuWindow))
         return windows.contains { ($0[kCGWindowLayer as String] as? Int) == menuLevel }
     }
 
-    /// Fenêtres au niveau des menus (diagnostic).
+    /// Windows at menu level (diagnostics).
     static var menuLevelWindowOwners: [String] {
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
         let menuLevel = Int(CGWindowLevelForKey(.popUpMenuWindow))

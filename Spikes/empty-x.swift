@@ -1,4 +1,4 @@
-// Rend un x de zone vide de la barre (le test AX y voit la barre, pas un item), au milieu du plus large creux.
+// Returns an x in an empty area of the bar (the AX test sees the bar there, not an item), in the middle of the widest gap.
 import AppKit
 _ = NSApplication.shared
 let sys = AXUIElementCreateSystemWide()

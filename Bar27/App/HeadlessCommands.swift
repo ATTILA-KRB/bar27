@@ -1,15 +1,15 @@
 import AppKit
 import Bar27Core
 
-/// Commandes sans interface pour la vérification automatisée (scripts/verify.sh).
-///   --dump-items                     inventaire JSON des items puis sortie
-///   --conceal <bundleID> <secondes>  masque une app via l'assertion puis relâche et sort
-///   --permission-guide <secondes>    assistant d'accès complet au disque, accord simulé après <secondes>
+/// Headless commands for automated verification (scripts/verify-*.sh).
+///   --dump-items                     JSON inventory of items, then exit
+///   --conceal <bundleID> <seconds>   hides an app via the assertion, then releases and exits
+///   --permission-guide <seconds>     Full Disk Access guide, simulated grant after <seconds>
 @MainActor
 enum HeadlessCommands {
     static func run(arguments: [String], selfBundleID: String) -> Bool {
-        // --native <fichier> [off|on <bundleID>] : lit/bascule l'interrupteur natif, écrit le résultat dans <fichier>
-        // (lancé par `open` pour avoir l'identité TCC de l'app, pas celle du terminal).
+        // --native <file> [off|on <bundleID>]: reads/toggles the native switch, writes the result to <file>
+        // (launched via `open` to get the app's TCC identity, not the terminal's).
         if let i = arguments.firstIndex(of: "--native"), arguments.count > i + 1 {
             let out = URL(fileURLWithPath: arguments[i + 1])
             var text = ""
@@ -27,7 +27,7 @@ enum HeadlessCommands {
                 text += "recorded=\(NativeAllowListBackend.recorded.sorted())\n"
             } catch {
                 text += "ERROR \(error)\n"
-                // Diagnostic : lecture directe du fichier (FDA effectif ? clé présente ?).
+                // Diagnostic: direct file read (is FDA effective? key present?).
                 do {
                     let data = try Data(contentsOf: NativeAllowListBackend.plistURL)
                     let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] ?? [:]
@@ -39,7 +39,7 @@ enum HeadlessCommands {
             try? text.write(to: out, atomically: true, encoding: .utf8)
             exit(0)
         }
-        // --login-item on|off|status : ouverture à la connexion (SMAppService), sortie sur stdout.
+        // --login-item on|off|status: launch at login (SMAppService), output on stdout.
         if let i = arguments.firstIndex(of: "--login-item") {
             let action = arguments.count > i + 1 ? arguments[i + 1] : "status"
             do {
@@ -81,8 +81,8 @@ enum HeadlessCommands {
             }
             return true
         }
-        // --permission-guide <secondes> : affiche l'assistant d'accès complet au disque, simule l'accord
-        // après <secondes> (l'accès réel est peut-être déjà accordé) puis sort.
+        // --permission-guide <seconds>: shows the Full Disk Access guide, simulates the grant
+        // after <seconds> (real access may already be granted) then exits.
         if let i = arguments.firstIndex(of: "--permission-guide"), arguments.count > i + 1, let seconds = Double(arguments[i + 1]) {
             let grantedAt = Date().addingTimeInterval(seconds)
             PermissionGuide.shared.show(.fullDiskAccess) { Date() > grantedAt }

@@ -2,7 +2,7 @@ import AppKit
 import Bar27Core
 import SwiftUI
 
-/// Fenêtre « Organiser la barre » : autorisations, section par app, réglages, diagnostic.
+/// "Arrange the Bar…" window: permissions, per-app section, settings, diagnostics.
 struct LayoutView: View {
     let controller: ConcealmentController
 
@@ -29,7 +29,7 @@ struct LayoutView: View {
         )
     }
 
-    /// En démo rien n'est réellement masqué : on affiche ce que le layout masquerait.
+    /// In demo mode nothing is actually hidden: we show what the layout would hide.
     private var concealedIDs: [String] {
         controller.isDemo ? DemoMode.concealedBundleIDs(layout: controller.layout) : controller.concealed
     }
@@ -50,7 +50,7 @@ struct LayoutView: View {
         .frame(minWidth: 640, minHeight: 720)
         .task {
             await controller.refreshItems()
-            // Les autorisations s'accordent dans Réglages, hors de l'app : on suit leur état.
+            // Permissions are granted in System Settings, outside the app: we track their state.
             while !Task.isCancelled {
                 accessibility = Permissions.accessibility
                 fullDiskAccess = Permissions.fullDiskAccess
@@ -63,7 +63,7 @@ struct LayoutView: View {
         }
     }
 
-    // MARK: Autorisations
+    // MARK: Permissions
 
     @ViewBuilder private var permissions: some View {
         if !controller.isDemo, !accessibility || !fullDiskAccess {
@@ -102,8 +102,8 @@ struct LayoutView: View {
 
     // MARK: Apps
 
-    /// Les éléments système (Spotlight…) ne figurent pas dans l'interrupteur natif ; une app tierce
-    /// y apparaît seulement après avoir créé son icône.
+    /// System items (Spotlight…) are not in the native switch; a third-party app
+    /// only appears there after creating its icon.
     private static func unconcealableHint(_ bundleID: String) -> String {
         bundleID.hasPrefix("com.apple.")
             ? String(localized: "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center")
@@ -146,7 +146,7 @@ struct LayoutView: View {
         }
     }
 
-    // MARK: Réglages
+    // MARK: Settings
 
     private var settings: some View {
         @Bindable var controller = controller
@@ -179,11 +179,11 @@ struct LayoutView: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
-        // Hauteur idéale du formulaire : la liste des apps prend tout le reste.
+        // Ideal form height: the app list takes all the rest.
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: Diagnostic
+    // MARK: Diagnostics
 
     private func scanSummary(_ scan: ItemProvider.Scan) -> String {
         let icons = String(localized: "\(scan.items.count) icons")
@@ -220,7 +220,7 @@ struct LayoutView: View {
     }
 }
 
-/// Nom et icône d'une app, même non lancée.
+/// Name and icon of an app, even if not running.
 enum AppInfo {
     private static func url(for bundleID: String) -> URL? {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
@@ -234,7 +234,7 @@ enum AppInfo {
 
     static func displayName(for bundleID: String) -> String { DemoMode.name(for: bundleID).map(demoName) ?? name(for: bundleID) ?? bundleID }
 
-    /// Noms fictifs du mode démo : la clé du catalogue est le nom français.
+    /// Fake names for demo mode: the catalog key is the English name.
     static func demoName(_ name: String) -> String { String(localized: String.LocalizationValue(name)) }
 
     @MainActor static func icon(for bundleID: String) -> NSImage {

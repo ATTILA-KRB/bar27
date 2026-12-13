@@ -1,12 +1,12 @@
-//  Masquage via l'assertion privée « assessment mode » de MenuBarAgent (macOS 27).
-//  Adapté de MenuBarAssessmentAssertion27.swift d'Ice (PR #995), lui-même adapté de
-//  Barometer (https://github.com/mackid1993/Barometer) et de Thaw
-//  (https://github.com/thaw-app/Thaw). GPLv3, comme Bar27.
+//  Concealment via MenuBarAgent's private "assessment mode" assertion (macOS 27).
+//  Adapted from Ice's MenuBarAssessmentAssertion27.swift (PR #995), itself adapted from
+//  Barometer (https://github.com/mackid1993/Barometer) and Thaw
+//  (https://github.com/thaw-app/Thaw). GPLv3, like Bar27.
 
 import Foundation
 import OSLog
 
-/// Une assertion active. La relâcher (`invalidate`) réaffiche tout ce qu'elle masquait.
+/// An active assertion. Releasing it (`invalidate`) shows everything it was hiding again.
 final class ConcealmentToken {
     fileprivate let assertion: AnyObject
     let allowedBundleIDs: [String]
@@ -17,8 +17,8 @@ final class ConcealmentToken {
     }
 }
 
-/// Faits mesurés (phase 0, macOS 27.0.1) : activation acceptée en 56–72 ms pour une app
-/// signée Developer ID ; une app non signée Developer ID voit l'appel réussir sans effet.
+/// Measured facts (phase 0, macOS 27.0.1): activation accepted in 56–72 ms for an app
+/// signed with Developer ID; for an app not signed with Developer ID the call succeeds with no effect.
 @MainActor
 enum AssessmentBackend {
     enum Failure: Error, CustomStringConvertible {
@@ -41,8 +41,8 @@ enum AssessmentBackend {
     private static let activateSelector = NSSelectorFromString("activateWithConfiguration:completionHandler:")
     private static let invalidateSelector = NSSelectorFromString("invalidate")
 
-    /// Numéros des items système conservés. Sur 27.0 : 0 batterie, 2 horloge, 6 Wi‑Fi,
-    /// 8 Control Center ; on en autorise plus pour ne pas masquer un futur item système.
+    /// Indices of the system items that are kept. On 27.0: 0 battery, 2 clock, 6 Wi‑Fi,
+    /// 8 Control Center; we allow more so as not to hide a future system item.
     private static let systemItems = (0...63).map { NSNumber(value: $0) } as NSArray
 
     private static let classes: (configuration: AnyClass, assertion: AnyClass)? = {
@@ -97,7 +97,7 @@ enum AssessmentBackend {
     }
 }
 
-/// Garde une continuation partagée entre le completion handler et le délai d'expiration.
+/// Keeps a continuation shared between the completion handler and the timeout.
 private final class OneShot: @unchecked Sendable {
     private let lock = NSLock()
     private var claimed = false

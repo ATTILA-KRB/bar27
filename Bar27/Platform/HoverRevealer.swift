@@ -2,10 +2,10 @@ import AppKit
 import ApplicationServices
 import Bar27Core
 
-/// Survol d'une zone vide de la barre des menus → révélation.
-/// Indispensable sous assertion, où MenuBarAgent retire aussi l'icône de Bar27.
-/// Zone vide = le test AX sous le pointeur rend la barre elle-même (`AXMenuBar`), pas un item
-/// (`AXMenuBarItem`). Le test ne tourne que pointeur dans la barre, hors du fil principal.
+/// Hovering an empty area of the menu bar → reveal.
+/// Essential under assertion, where MenuBarAgent also removes Bar27's icon.
+/// Empty area = the AX hit test under the pointer returns the bar itself (`AXMenuBar`), not an item
+/// (`AXMenuBarItem`). The test only runs with the pointer in the bar, off the main thread.
 @MainActor
 final class HoverRevealer {
     private var timer: Timer?
@@ -32,7 +32,7 @@ final class HoverRevealer {
     }
 
     private func tick() {
-        // Bouton enfoncé : glisser ou clic en cours, ce n'est pas un survol.
+        // Button down: a drag or click in progress, this is not a hover.
         guard MenuState.isPointerInMenuBar, NSEvent.pressedMouseButtons == 0 else {
             _ = trigger.update(hovering: false, now: Date())
             return
@@ -51,7 +51,7 @@ final class HoverRevealer {
         }
     }
 
-    /// AX travaille en coordonnées écran à origine en haut à gauche de l'écran principal.
+    /// AX works in screen coordinates with the origin at the top left of the main screen.
     private static func pointerInScreenCoordinates() -> CGPoint? {
         guard let primary = NSScreen.screens.first else { return nil }
         let p = NSEvent.mouseLocation

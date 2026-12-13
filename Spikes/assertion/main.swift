@@ -1,5 +1,5 @@
-// Spike B — masquage via l'assertion privée « assessment mode » de MenuBarAgent (macOS 27).
-// Adapté de Ice (PR #995) / Barometer / Thaw, GPLv3.
+// Spike B — hiding via MenuBarAgent's private "assessment mode" assertion (macOS 27).
+// Adapted from Ice (PR #995) / Barometer / Thaw, GPLv3.
 import AppKit
 
 let log = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "/tmp/bar27-spike.log")

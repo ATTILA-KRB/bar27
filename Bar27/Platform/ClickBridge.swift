@@ -1,12 +1,12 @@
-//  Relais des clics vers les items système pendant une assertion (macOS 27).
-//  Logique adaptée de HIDEventManager (Ice PR #995, GPLv3) : MenuBarAgent ignore les clics
-//  sur horloge/batterie/Wi‑Fi tant que l'assertion tient. Le tap retient le clic ; l'app
-//  presse l'item par Accessibility (sans rien lever) ou, pour l'horloge, lève l'assertion,
-//  rejoue le clic sur l'item retrouvé par identifiant, puis remasque (`ClickBridgeRule`).
+//  Relays clicks to system items while an assertion is active (macOS 27).
+//  Logic adapted from HIDEventManager (Ice PR #995, GPLv3): MenuBarAgent ignores clicks
+//  on clock/battery/Wi‑Fi as long as the assertion holds. The tap holds the click; the app
+//  presses the item via Accessibility (lifting nothing) or, for the clock, lifts the assertion,
+//  replays the click on the item found again by identifier, then re-hides (`ClickBridgeRule`).
 //
-//  Le tap tourne sur son propre fil : sur le fil principal, chaque clic du système attendrait
-//  l'app, macOS désactiverait le tap pour lenteur, et un appui retenu deviendrait un glisser.
-//  Le rappel ne lit que de l'état protégé par verrou.
+//  The tap runs on its own thread: on the main thread, every system click would wait for
+//  the app, macOS would disable the tap for slowness, and a held press would become a drag.
+//  The callback only reads lock-protected state.
 
 import AppKit
 import Bar27Core
@@ -20,12 +20,12 @@ final class ClickBridge: @unchecked Sendable {
         var heldUntil: ContinuousClock.Instant?
     }
 
-    /// Marque nos clics rejoués pour que le tap les laisse passer.
+    /// Marks our replayed clicks so the tap lets them through.
     static let replayMarker: Int64 = 0xB427_C11C
     private static let logger = Logger(category: "ClickBridge")
 
     let state = OSAllocatedUnfairLock(initialState: Shared())
-    /// Clic retenu et item système visé (identifiant + cadre au moment du clic).
+    /// Held click and targeted system item (identifier + frame at the time of the click).
     private let onBridge: @Sendable (CGPoint, SystemItem) -> Void
     private var tap: CFMachPort?
     private var thread: Thread?
@@ -73,7 +73,7 @@ final class ClickBridge: @unchecked Sendable {
     }
 
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        // macOS coupe un tap trop lent ou sur entrée sécurisée : on le rallume.
+        // macOS disables a tap that is too slow or on secure input: we turn it back on.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             Self.logger.notice("Event tap re-enabled after \(type == .tapDisabledByTimeout ? "timeout" : "user input", privacy: .public)")
@@ -83,8 +83,8 @@ final class ClickBridge: @unchecked Sendable {
         let number = event.getIntegerValueField(.mouseEventNumber)
 
         if type == .leftMouseUp {
-            // On ne retient QUE le relâchement de l'appui retenu ; avaler un autre relâchement
-            // laisserait le bouton « enfoncé » et transformerait le prochain mouvement en glisser.
+            // We hold ONLY the release of the held press; swallowing any other release
+            // would leave the button "pressed" and turn the next movement into a drag.
             let swallow = state.withLock { s -> Bool in
                 guard let until = s.heldUntil, ContinuousClock.now < until, s.heldPressNumber == number else {
                     if let until = s.heldUntil, ContinuousClock.now >= until { s.heldUntil = nil; s.heldPressNumber = nil }

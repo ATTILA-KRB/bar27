@@ -15,7 +15,7 @@ import Testing
 }
 
 @Test func rowsFallBackToBundleIDAndSortStably() {
-    let rows = LayoutRows.make(scanned: [("x.two", nil), ("x.one", nil)], layout: Layout(), running: [], selfBundleID: "s", displayName: { _ in "Même" })
+    let rows = LayoutRows.make(scanned: [("x.two", nil), ("x.one", nil)], layout: Layout(), running: [], selfBundleID: "s", displayName: { _ in "Same" })
     #expect(rows.map(\.bundleID) == ["x.one", "x.two"])
     let bare = LayoutRows.make(scanned: [("x.id", nil)], layout: Layout(), running: [], selfBundleID: "s", displayName: { _ in nil })
     #expect(bare.first?.name == "x.id")
@@ -26,7 +26,7 @@ import Testing
     let t0 = Date(timeIntervalSinceReferenceDate: 0)
     let steps: [(Bool, TimeInterval)] = [(true, 0), (true, 0.3), (true, 0.45), (true, 2), (false, 2.1), (true, 2.2), (true, 2.7)]
     let fired = steps.map { trigger.update(hovering: $0.0, now: t0 + $0.1) }
-    // Déclenche à 0,45 s, une seule fois par survol ; quitter la zone réarme et recompte.
+    // Fires at 0.45 s, once per hover; leaving the area re-arms and recounts.
     #expect(fired == [false, false, true, false, false, false, true])
 }
 
@@ -35,7 +35,7 @@ import Testing
     #expect(!DemoMode.isEnabled(arguments: [], environment: ["BAR27_DEMO": "0"]))
     #expect(DemoMode.isEnabled(arguments: ["Bar27", "-demo"], environment: [:]))
     #expect(DemoMode.isEnabled(arguments: [], environment: ["BAR27_DEMO": "1"]))
-    // Aucune vraie app : tous les identifiants sont fictifs, chacun a une icône SF Symbols.
+    // No real app: all identifiers are fake, each has an SF Symbols icon.
     #expect(DemoMode.apps.allSatisfy { $0.bundleID.hasPrefix("com.apple.") && DemoMode.symbol(for: $0.bundleID) != nil })
     let rows = LayoutRows.make(
         scanned: DemoMode.items.map { ($0.bundleID, $0.appName) }, layout: DemoMode.layout,
@@ -47,7 +47,7 @@ import Testing
 }
 
 @Test func demoFooterListsConcealedApps() {
-    // Défaut corrigé : le pied affichait « aucune » alors que des apps sont en « Masqué ».
+    // Fixed defect: the footer showed "none" while some apps are "Hidden".
     let ids = DemoMode.concealedBundleIDs(layout: DemoMode.layout)
     let names = ids.compactMap(DemoMode.name(for:))
     #expect(Set(names) == ["Calendar", "Music", "Notes", "Weather"])

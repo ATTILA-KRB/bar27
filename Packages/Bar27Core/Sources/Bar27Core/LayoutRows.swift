@@ -1,10 +1,10 @@
 import Foundation
 
-/// Ligne de la fenêtre « Organiser la barre ».
+/// Row of the "Arrange the Bar…" window.
 public struct LayoutRow: Equatable, Sendable, Identifiable {
     public let bundleID: String
     public let name: String
-    /// Icônes vues dans la barre (0 si l'app n'est pas lancée).
+    /// Icons seen in the bar (0 if the app is not running).
     public let itemCount: Int
     public let isRunning: Bool
     public let section: Section
@@ -12,8 +12,8 @@ public struct LayoutRow: Equatable, Sendable, Identifiable {
 }
 
 public enum LayoutRows {
-    /// Apps vues dans la barre + apps déjà rangées mais absentes (non lancées, ou masquées et
-    /// donc invisibles à l'AX sous assertion) : sans elles, impossible de les réafficher.
+    /// Apps seen in the bar + apps already filed but absent (not running, or hidden and
+    /// thus invisible to AX under assertion): without them, they could not be shown again.
     public static func make(
         scanned: [(bundleID: String, name: String?)],
         layout: Layout,
@@ -44,7 +44,7 @@ public enum LayoutRows {
     }
 }
 
-/// Survol d'une zone vide de la barre : révèle après un temps d'arrêt, une seule fois par survol.
+/// Hover over an empty area of the bar: reveals after a dwell time, once per hover.
 public struct DwellTrigger: Sendable {
     public let threshold: TimeInterval
     private var since: Date?
@@ -54,7 +54,7 @@ public struct DwellTrigger: Sendable {
         self.threshold = threshold
     }
 
-    /// Rend `true` au moment où le temps d'arrêt est atteint ; quitter la zone réarme.
+    /// Returns `true` when the dwell time is reached; leaving the area re-arms it.
     public mutating func update(hovering: Bool, now: Date) -> Bool {
         guard hovering else {
             since = nil
