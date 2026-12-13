@@ -1,5 +1,5 @@
 #!/bin/bash
-# Notarise puis installe dans /Applications ce Mac.
+# Notarizes, then installs into /Applications on this Mac.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/notarize.sh

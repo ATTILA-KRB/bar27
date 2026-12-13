@@ -56,7 +56,7 @@ final class PermissionGuide {
         if grantedAt == nil, isGranted() {
             grantedAt = Date()
             model.granted = true
-            Self.logger.notice("Autorisation accordée, fermeture de l'assistant")
+            Self.logger.notice("Access granted, closing the guide")
         }
         if let grantedAt, Date().timeIntervalSince(grantedAt) > 1.5 { return close() }
 
@@ -64,7 +64,7 @@ final class PermissionGuide {
             if sawSettingsWindow {
                 close() // Réglages fermé par l'utilisateur.
             } else if Date().timeIntervalSince(startedAt) > Self.launchTimeout {
-                Self.logger.error("Fenêtre Réglages introuvable, repli sur le Finder")
+                Self.logger.error("System Settings window not found, falling back to the Finder")
                 Permissions.revealAppInFinder()
                 close()
             }

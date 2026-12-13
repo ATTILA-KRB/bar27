@@ -110,7 +110,7 @@ final class ConcealmentController {
         // Un plantage précédent a pu laisser des apps éteintes : on les rallume d'abord.
         if NativeAllowListBackend.isAvailable { NativeAllowListBackend.releaseAll() }
         backend = resolvedBackend()
-        logger.info("Backend : \(self.backend.rawValue, privacy: .public)")
+        logger.info("Backend: \(self.backend.rawValue, privacy: .public)")
 
         let workspace = NSWorkspace.shared.notificationCenter
         observe(workspace, NSWorkspace.didLaunchApplicationNotification) { controller in
@@ -224,11 +224,11 @@ final class ConcealmentController {
                 unconcealable = residue.subtracting(assisted).sorted()
                 concealed = wanted.subtracting(untracked).union(assisted).sorted()
                 if !unconcealable.isEmpty {
-                    logger.notice("Non masquables en natif : \(self.unconcealable.joined(separator: " "), privacy: .public)")
+                    logger.notice("Cannot be hidden natively: \(self.unconcealable.joined(separator: " "), privacy: .public)")
                 }
             } catch {
                 lastError = String(describing: error)
-                logger.error("Natif en échec, repli sur l'assertion : \(String(describing: error), privacy: .public)")
+                logger.error("Native hiding failed, falling back to the assertion: \(String(describing: error), privacy: .public)")
                 nativeWriteFailed = true
                 backend = .assessment
                 await applyFullAssertion(running: running)
@@ -256,7 +256,7 @@ final class ConcealmentController {
         lastError = nil
         concealed = plan?.concealedBundleIDs ?? []
         unconcealable = []
-        logger.info("Plan appliqué : \(self.concealed.joined(separator: ", "), privacy: .public)")
+        logger.info("Plan applied: \(self.concealed.joined(separator: ", "), privacy: .public)")
     }
 
     /// Pose (ou lève, `nil`) l'assertion. Rend `false` si elle n'a pas pu être posée.
@@ -341,7 +341,7 @@ final class ConcealmentController {
         if ClickBridgeRule.canPress(item), let identifier = item.identifier,
            await Task.detached(operation: { ItemProvider.pressSystemItem(identifier) }).value {
             bridgedClicks += 1
-            logger.info("Clic relayé par AXPress (\(name, privacy: .public)) en \(String(describing: start.duration(to: .now)), privacy: .public)")
+            logger.info("Click relayed by AXPress (\(name, privacy: .public)) in \(String(describing: start.duration(to: .now)), privacy: .public)")
             return
         }
         // 2. Levée + rejeu (horloge, ou AXPress refusé).
@@ -364,7 +364,7 @@ final class ConcealmentController {
         bridging = false
         bridgedClicks += 1
         let shift = Int(target.x - location.x)
-        logger.info("Clic relayé par levée (\(name, privacy: .public), décalage \(shift) pt), levée \(String(describing: start.duration(to: .now)), privacy: .public)")
+        logger.info("Click relayed by lift (\(name, privacy: .public), shift \(shift) pt), lift \(String(describing: start.duration(to: .now)), privacy: .public)")
         apply()
     }
 
@@ -404,7 +404,7 @@ final class ConcealmentController {
         let elapsed = Date().timeIntervalSince(revealedAt)
         let menuOpen = MenuState.isMenuOpen, pointer = MenuState.isPointerInMenuBar
         if elapsed >= autoRehideDelay, menuOpen || pointer {
-            logger.debug("Re-masquage différé : menu=\(menuOpen) pointeur=\(pointer)")
+            logger.debug("Rehide deferred: menu=\(menuOpen) pointer=\(pointer)")
         }
         if AutoRehideRule.shouldRehide(state: state, elapsed: elapsed, delay: autoRehideDelay, menuOpen: menuOpen, pointerInMenuBar: pointer) {
             rehideTimer?.invalidate()

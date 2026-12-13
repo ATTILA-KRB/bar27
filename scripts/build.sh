@@ -1,5 +1,5 @@
 #!/bin/bash
-# Génère le projet et construit build/Bar27.app (Debug, signée Developer ID).
+# Generates the project and builds build/Bar27.app (Debug, signed with Developer ID).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}

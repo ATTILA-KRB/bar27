@@ -26,14 +26,14 @@ enum HeadlessCommands {
                 for (id, allowed) in try NativeAllowListBackend.states().sorted(by: { $0.key < $1.key }) { text += "\(id) \(allowed)\n" }
                 text += "recorded=\(NativeAllowListBackend.recorded.sorted())\n"
             } catch {
-                text += "ERREUR \(error)\n"
+                text += "ERROR \(error)\n"
                 // Diagnostic : lecture directe du fichier (FDA effectif ? clé présente ?).
                 do {
                     let data = try Data(contentsOf: NativeAllowListBackend.plistURL)
                     let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] ?? [:]
-                    text += "FICHIER lisible, clés : \(plist.keys.sorted())\n"
+                    text += "FILE readable, keys: \(plist.keys.sorted())\n"
                 } catch {
-                    text += "FICHIER illisible : \(error.localizedDescription)\n"
+                    text += "FILE unreadable: \(error.localizedDescription)\n"
                 }
             }
             try? text.write(to: out, atomically: true, encoding: .utf8)
@@ -46,7 +46,7 @@ enum HeadlessCommands {
                 if action != "status" { try LoginItem.set(action == "on") }
                 print("LOGIN \(LoginItem.isEnabled ? "on" : "off")")
             } catch {
-                print("ERREUR \(error.localizedDescription)")
+                print("ERROR \(error.localizedDescription)")
             }
             exit(0)
         }
@@ -64,7 +64,7 @@ enum HeadlessCommands {
             let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
             let layout = Layout(sections: [target: .hidden])
             guard let plan = ConcealmentPlanner.plan(layout: layout, state: .collapsed, runningBundleIDs: running, selfBundleID: selfBundleID) else {
-                print("RIEN À MASQUER (\(target) non lancé ?)"); exit(3)
+                print("NOTHING TO HIDE (\(target) not running?)"); exit(3)
             }
             Task {
                 do {
@@ -76,7 +76,7 @@ enum HeadlessCommands {
                     try await Task.sleep(for: .milliseconds(300))
                     exit(0)
                 } catch {
-                    print("ERREUR \(error)"); exit(4)
+                    print("ERROR \(error)"); exit(4)
                 }
             }
             return true
@@ -86,10 +86,10 @@ enum HeadlessCommands {
         if let i = arguments.firstIndex(of: "--permission-guide"), arguments.count > i + 1, let seconds = Double(arguments[i + 1]) {
             let grantedAt = Date().addingTimeInterval(seconds)
             PermissionGuide.shared.show(.fullDiskAccess) { Date() > grantedAt }
-            print("GUIDE affiché"); fflush(stdout)
+            print("GUIDE shown"); fflush(stdout)
             Task {
                 try? await Task.sleep(for: .seconds(seconds + 2.5))
-                print("GUIDE terminé"); fflush(stdout)
+                print("GUIDE done"); fflush(stdout)
                 exit(0)
             }
             return true

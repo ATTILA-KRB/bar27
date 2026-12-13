@@ -32,5 +32,5 @@ for app in NSWorkspace.shared.runningApplications {
     }
 }
 for r in rows.sorted(by: { $0.0 < $1.0 }) { print(r.1) }
-print("items=\(rows.count) apps=\(NSWorkspace.shared.runningApplications.count) durée=\(String(format: "%.0f", Date().timeIntervalSince(t0)*1000)) ms")
-for s in slow { print("lent:", s.0, String(format: "%.0f ms", s.1*1000)) }
+print("items=\(rows.count) apps=\(NSWorkspace.shared.runningApplications.count) duration=\(String(format: "%.0f", Date().timeIntervalSince(t0)*1000)) ms")
+for s in slow { print("slow:", s.0, String(format: "%.0f ms", s.1*1000)) }

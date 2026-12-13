@@ -46,7 +46,7 @@ final class ClickBridge: @unchecked Sendable {
             let bridge = Unmanaged<ClickBridge>.fromOpaque(refcon!).takeUnretainedValue()
             return bridge.handle(type: type, event: event)
         }, userInfo: refcon) else {
-            Self.logger.error("Tap impossible (Accessibilité refusée ?)")
+            Self.logger.error("Event tap unavailable (Accessibility denied?)")
             return
         }
         tap = port
@@ -61,7 +61,7 @@ final class ClickBridge: @unchecked Sendable {
         thread.qualityOfService = .userInteractive
         thread.start()
         self.thread = thread
-        Self.logger.info("Tap actif")
+        Self.logger.info("Event tap active")
     }
 
     func stop() {
@@ -76,7 +76,7 @@ final class ClickBridge: @unchecked Sendable {
         // macOS coupe un tap trop lent ou sur entrée sécurisée : on le rallume.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
-            Self.logger.notice("Tap réactivé après \(type == .tapDisabledByTimeout ? "délai" : "saisie", privacy: .public)")
+            Self.logger.notice("Event tap re-enabled after \(type == .tapDisabledByTimeout ? "timeout" : "user input", privacy: .public)")
             return Unmanaged.passUnretained(event)
         }
         guard event.getIntegerValueField(.eventSourceUserData) != Self.replayMarker else { return Unmanaged.passUnretained(event) }

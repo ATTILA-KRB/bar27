@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - English is now the app's base language: on a Mac set to a language other than English or French, Bar27 shows English instead of French. The String Catalog keys are the English strings; French stays a full translation.
+- Log messages, the output of the headless commands (`--conceal`, `--native`, `--login-item`, `--permission-guide`) and the output of the scripts are now in English, so a log attached to a bug report reads the same for everyone.
 
 ### Fixed
 - Clicking a system icon (battery, Wi‑Fi, sound, Control Center) while Spotlight is hidden no longer makes the whole menu bar slide and come back, and no longer opens the wrong menu when a "Now Playing" item is around. Bar27 now presses the icon through Accessibility without lifting the hiding. The clock still needs a brief lift; its click is replayed once the bar has settled, on the clock itself.

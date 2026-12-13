@@ -15,13 +15,13 @@ final class HotKey {
         let installed = InstallEventHandler(GetApplicationEventTarget(), { _, _, userData in
             let hotKey = Unmanaged<HotKey>.fromOpaque(userData!).takeUnretainedValue()
             MainActor.assumeIsolated {
-                Logger(category: "HotKey").info("Raccourci pressé")
+                Logger(category: "HotKey").info("Shortcut pressed")
                 hotKey.action()
             }
             return noErr
         }, 1, &spec, me, &handler)
         let registered = RegisterEventHotKey(keyCode, modifiers, EventHotKeyID(signature: OSType(0x4232_3721), id: 1), GetApplicationEventTarget(), 0, &ref)
-        Logger(category: "HotKey").info("Raccourci : handler=\(installed) register=\(registered)")
+        Logger(category: "HotKey").info("Shortcut: handler=\(installed) register=\(registered)")
     }
 
     func invalidate() {

@@ -22,7 +22,7 @@ for t in [CGEventType.leftMouseDown, .leftMouseUp] {
 }
 var opened: Int? = nil
 for _ in 0..<40 { if !panels().subtracting(before).isEmpty { opened = Int(Date().timeIntervalSince(t0) * 1000); break }; usleep(25_000) }
-print(opened.map { "OUVERT \($0) ms" } ?? "RIEN")
+print(opened.map { "OPENED \($0) ms" } ?? "NOTHING")
 usleep(300_000)
 for down in [true, false] { CGEvent(keyboardEventSource: src, virtualKey: 53, keyDown: down)!.post(tap: .cghidEventTap) }
 usleep(500_000)
