@@ -1,19 +1,21 @@
-# Bar27 (dossier `Bartender/`)
+# Bar27 (`Bartender/` folder)
 
-Gestionnaire de barre des menus pour macOS 27 uniquement (Swift 6, SwiftUI/AppKit), GPLv3, hors Mac App Store. Projet XcodeGen (`project.yml`) ; logique dans `Packages/Bar27Core`.
+Menu bar manager for macOS 27 only (Swift 6, SwiftUI/AppKit), GPLv3, not on the Mac App Store. XcodeGen project (`project.yml`); logic lives in `Packages/Bar27Core`.
 
-## Doc d'ancrage
-- Lire `docs/PLAN.md` (objectif, réalité technique de macOS 27, architecture) et `docs/SPIKES.md` (résultats de phase 0) avant toute tâche non triviale.
+## Anchor docs
+- Read `docs/PLAN.md` (goal, technical reality of macOS 27, architecture) and `docs/SPIKES.md` (phase 0 results) before any non-trivial task.
 
-## Commandes (vérifiées dans `scripts/`)
-- Suite complète : `scripts/test.sh` = `swift test` dans `Packages/Bar27Core` + `scripts/check-localization.py` + `scripts/build.sh` + inventaire `--dump-items` (doit être > 0).
-- Build : `scripts/build.sh` (xcodegen + xcodebuild, Debug par défaut, `CONFIG=Release` pour Release) → `build/Bar27.app`, signée Developer ID.
-- Installer : `scripts/install.sh [--no-build]` ; notarisation + installation : `scripts/deploy-local.sh`, DMG : `scripts/make-dmg.sh`.
-- Vérifications manuelles de la barre (bureau ouvert requis) : `scripts/verify-{native,toggle,hover,conceal,click-bridge}.sh`.
+## Commands (verified in `scripts/`)
+- Full suite: `scripts/test.sh` = `swift test` in `Packages/Bar27Core` + `scripts/check-localization.py` + `scripts/build.sh` + `--dump-items` inventory (must be > 0).
+- Build: `scripts/build.sh` (xcodegen + xcodebuild, Debug by default, `CONFIG=Release` for Release) → `build/Bar27.app`, signed with Developer ID.
+- Install: `scripts/install.sh [--no-build]`; notarization + install: `scripts/deploy-local.sh`, DMG: `scripts/make-dmg.sh`.
+- Manual bar checks (open desktop required): `scripts/verify-{native,toggle,hover,conceal,click-bridge}.sh`.
 
-## Pièges
-- Le masquage repose sur une API privée (assertion « assessment mode »), honorée seulement pour une app signée Developer ID : un build ad hoc ne masque rien.
-- Items lus par Accessibility (permission requise) ; l'ordre des icônes est géré par macOS 27, granularité = une app.
-- Le catalogue de localisation est contrôlé par `scripts/check-localization.py` (lancé par `scripts/test.sh`).
-- `scripts/notarize.local.env` est ignoré par git (identifiants de notarisation) : ne jamais le committer ni l'afficher.
-- Repo public (GPLv3) : aucun secret dans les fichiers versionnés.
+## Pitfalls
+- Hiding relies on a private API ("assessment mode" assertion), honored only for a Developer ID–signed app: an ad hoc build hides nothing.
+- Items are read through Accessibility (permission required); icon order is managed by macOS 27, granularity = one app.
+- Everything versioned is in English (comments, logs, script output, docs, commits, PR titles); only `README.fr.md` is French. The String Catalog source language is English: the key is the English text, French is a translation.
+- The localization catalog is checked by `scripts/check-localization.py` (run by `scripts/test.sh`).
+- The `verify-*` scripts filter the app log by message text: change a log message and its script together.
+- `scripts/notarize.local.env` is git-ignored (notarization credentials): never commit or print it.
+- Public repo (GPLv3): no secrets in versioned files.
