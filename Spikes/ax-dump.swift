@@ -1,4 +1,4 @@
-// Spike A — inventaire des items de la barre des menus via Accessibility (macOS 27).
+// Spike A — inventory of menu bar items via Accessibility (macOS 27).
 import AppKit
 import ApplicationServices
 

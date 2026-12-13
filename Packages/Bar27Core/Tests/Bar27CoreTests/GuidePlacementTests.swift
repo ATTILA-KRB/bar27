@@ -5,7 +5,7 @@ import Testing
 private let screen = CGRect(x: 0, y: 0, width: 1512, height: 949)
 private let panel = CGSize(width: 260, height: 200)
 
-/// Fenêtre Réglages mesurée sur macOS 27.0.1 (AX : x 515, y 33, 885 × 913).
+/// System Settings window measured on macOS 27.0.1 (AX: x 515, y 33, 885 × 913).
 @Test func axFrameConvertsToCocoa() {
     let cocoa = GuidePlacement.cocoaRect(fromAX: CGRect(x: 515, y: 33, width: 885, height: 913), primaryScreenHeight: 982)
     #expect(cocoa == CGRect(x: 515, y: 36, width: 885, height: 913))

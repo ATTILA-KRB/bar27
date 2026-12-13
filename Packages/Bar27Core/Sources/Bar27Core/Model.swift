@@ -1,11 +1,11 @@
 import CoreGraphics
 import Foundation
 
-/// Bundle identifier du process qui dessine les items système sur macOS 27.
+/// Bundle identifier of the process that draws system items on macOS 27.
 public let menuBarAgentBundleID = "com.apple.MenuBarAgent"
 
-/// Identité stable d'un item : macOS 27 ne fournit ni `AXIdentifier` ni titre fiable,
-/// on combine donc le bundle propriétaire et le rang de l'item dans ce process.
+/// Stable identity of an item: macOS 27 provides neither `AXIdentifier` nor a reliable title,
+/// so we combine the owning bundle and the item's rank within that process.
 public struct ItemID: Hashable, Codable, Sendable, CustomStringConvertible {
     public let bundleID: String
     public let index: Int
@@ -32,23 +32,23 @@ public struct MenuBarItem: Hashable, Sendable, Identifiable {
     }
 
     public var bundleID: String { id.bundleID }
-    /// Horloge, batterie, Wi‑Fi, Control Center, débordement : jamais masqués par Bar27.
+    /// Clock, battery, Wi‑Fi, Control Center, overflow: never hidden by Bar27.
     public var isSystem: Bool { bundleID == menuBarAgentBundleID }
 }
 
-/// Section d'une app. macOS 27 masque par application, pas par icône.
+/// Section of an app. macOS 27 hides per application, not per icon.
 public enum Section: String, Codable, CaseIterable, Sendable {
     case visible
     case hidden
     case alwaysHidden
 }
 
-/// Ce que l'utilisateur demande à voir.
+/// What the user asks to see.
 public enum RevealState: Sendable, Equatable {
-    /// Seule la section `visible` est affichée.
+    /// Only the `visible` section is shown.
     case collapsed
-    /// `visible` + `hidden` affichées, `alwaysHidden` reste masquée.
+    /// `visible` + `hidden` shown, `alwaysHidden` stays hidden.
     case revealed
-    /// Tout est affiché (aucune assertion).
+    /// Everything is shown (no assertion).
     case revealedAll
 }

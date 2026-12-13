@@ -1,10 +1,10 @@
-//  Masquage par l'interrupteur natif « Autoriser dans la barre des menus » de macOS 27.
-//  Adapté de NativeAllowListConcealer27.swift d'Ice (PR #995), GPLv3.
+//  Concealment via macOS 27's native "Allow in the menu bar" switch.
+//  Adapted from Ice's NativeAllowListConcealer27.swift (PR #995), GPLv3.
 //
-//  MenuBarAgent garde l'interrupteur dans la préférence `trackedApplications` du conteneur
-//  `group.com.apple.controlcenter`. L'écriture doit passer par les appels CoreFoundation
-//  « avec conteneur » (privés) : un `defaults write` ne réveille pas MenuBarAgent.
-//  Avantage sur l'assertion : les items système gardent leurs clics, rien à rejouer.
+//  MenuBarAgent keeps the switch in the `trackedApplications` preference of the
+//  `group.com.apple.controlcenter` container. Writing must go through the CoreFoundation
+//  "with container" calls (private): a `defaults write` does not wake MenuBarAgent.
+//  Advantage over the assertion: system items keep their clicks, nothing to replay.
 
 import AppKit
 import Bar27Core
@@ -24,7 +24,7 @@ enum NativeAllowListBackend {
     }
 
     private static let logger = Logger(category: "NativeAllowListBackend")
-    /// Apps éteintes par Bar27 et pas encore rallumées ; survit à un plantage (rallumées au lancement).
+    /// Apps turned off by Bar27 and not yet turned back on; survives a crash (turned back on at launch).
     private static let recordedKey = "NativeDisallowed"
 
     static var recorded: Set<String> {
@@ -38,8 +38,8 @@ enum NativeAllowListBackend {
         URL(fileURLWithPath: NSHomeDirectory() + "/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/group.com.apple.controlcenter.plist")
     }
 
-    /// Une lecture directe du fichier (contrairement à cfprefsd) déclenche l'invite système
-    /// « Bar27 souhaite accéder aux données d'autres apps ».
+    /// A direct read of the file (unlike cfprefsd) triggers the system prompt
+    /// "Bar27 would like to access data from other apps".
     static func requestAccess() {
         _ = try? Data(contentsOf: plistURL)
     }
@@ -48,9 +48,9 @@ enum NativeAllowListBackend {
         TrackedApplications.allowedStates(in: try read())
     }
 
-    /// Éteint `concealed` (bundleID du propriétaire de l'icône, tel que rangé dans le layout),
-    /// rallume ce que Bar27 avait éteint et qui ne doit plus l'être.
-    /// Rend les apps que MenuBarAgent ne suit pas (élément système, icône pas encore créée).
+    /// Turns off `concealed` (bundleID of the icon's owner, as stored in the layout),
+    /// turns back on what Bar27 had turned off and should no longer be.
+    /// Returns the apps that MenuBarAgent does not track (system element, icon not yet created).
     @discardableResult
     static func apply(concealed: Set<String>) throws -> Set<String> {
         var array = try read()
@@ -65,7 +65,7 @@ enum NativeAllowListBackend {
         }
         let concealed = keys
         let plan = NativeTogglePlan.make(concealed: concealed, states: states, recorded: recorded)
-        // Enregistré AVANT l'écriture : un plantage entre les deux laisse de quoi tout rallumer.
+        // Recorded BEFORE the write: a crash between the two leaves enough to turn everything back on.
         recorded = recorded.union(plan.toDisallow)
         let off = TrackedApplications.settingAllowed(false, for: plan.toDisallow, in: array)
         let on = TrackedApplications.settingAllowed(true, for: plan.toAllow, in: off.array)
@@ -80,8 +80,8 @@ enum NativeAllowListBackend {
         return untracked
     }
 
-    /// Bundle IDs des apps qui contiennent `bundleID` (`…/Main.app/Contents/Helpers/Helper.app`),
-    /// de la plus proche à la plus lointaine. Marche aussi pour une app non lancée.
+    /// Bundle IDs of the apps that contain `bundleID` (`…/Main.app/Contents/Helpers/Helper.app`),
+    /// from nearest to farthest. Also works for an app that is not running.
     static func containingBundleIDs(of bundleID: String) -> [String] {
         let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first?.bundleURL
         guard var url = running ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return [] }
@@ -93,13 +93,13 @@ enum NativeAllowListBackend {
         return result
     }
 
-    /// Rallume tout ce que Bar27 a éteint (lancement, fin, « Tout afficher »).
+    /// Turns back on everything Bar27 turned off (launch, quit, "Show All").
     static func releaseAll() {
         guard !recorded.isEmpty else { return }
         do { try apply(concealed: []) } catch { logger.error("releaseAll: \(String(describing: error), privacy: .public)") }
     }
 
-    // MARK: Préférences avec conteneur
+    // MARK: Container preferences
 
     private typealias Copy = @convention(c) (CFString, CFString, CFString, CFString, CFString) -> Unmanaged<CFPropertyList>?
     private typealias SetValue = @convention(c) (CFString, CFPropertyList?, CFString, CFString, CFString, CFString) -> Void

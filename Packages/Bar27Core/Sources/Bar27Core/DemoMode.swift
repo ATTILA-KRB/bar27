@@ -1,8 +1,8 @@
 import CoreGraphics
 import Foundation
 
-/// Mode démo : données fictives et neutres pour les captures d'écran, sans toucher aux vraies apps.
-/// Activé par `BAR27_DEMO=1` ou l'argument de lancement `-demo`, jamais autrement.
+/// Demo mode: fictitious, neutral data for screenshots, without touching the real apps.
+/// Enabled by `BAR27_DEMO=1` or the `-demo` launch argument, never otherwise.
 public enum DemoMode {
     public struct App: Sendable {
         public let bundleID: String
@@ -16,8 +16,8 @@ public enum DemoMode {
         arguments.contains("-demo") || environment["BAR27_DEMO"] == "1" || isSnapshot(environment: environment)
     }
 
-    /// Mode capture (`BAR27_SNAPSHOT=1`, implique la démo) : retire les marqueurs de démo et simule
-    /// l'interrupteur natif pour les captures publiques. Inactif sans cette variable.
+    /// Snapshot mode (`BAR27_SNAPSHOT=1`, implies demo): removes the demo markers and simulates
+    /// the native switch for public screenshots. Inactive without this variable.
     public static func isSnapshot(environment: [String: String]) -> Bool {
         environment["BAR27_SNAPSHOT"] == "1"
     }
@@ -60,8 +60,8 @@ public enum DemoMode {
         apps.first { $0.bundleID == bundleID }?.name
     }
 
-    /// Apps que le plan de masquage cache quand la barre est repliée : en démo rien n'est
-    /// réellement masqué, mais le pied de fenêtre doit refléter les sections affichées.
+    /// Apps the concealment plan hides when the bar is collapsed: in demo nothing is
+    /// actually hidden, but the window footer must reflect the displayed sections.
     public static func concealedBundleIDs(layout: Layout) -> [String] {
         ConcealmentPlanner.plan(
             layout: layout, state: .collapsed, runningBundleIDs: Set(apps.map(\.bundleID)), selfBundleID: ""

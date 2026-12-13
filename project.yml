@@ -13,17 +13,17 @@ settings:
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "27.0"
     DEVELOPMENT_TEAM: 5FMH389VS7
-    # L'assertion MenuBarAgent n'est honorée que pour une app signée Developer ID,
-    # y compris en Debug : signature manuelle Developer ID partout.
+    # The MenuBarAgent assertion is only honored for an app signed with Developer ID,
+    # including in Debug: manual Developer ID signing everywhere.
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "Developer ID Application"
     ENABLE_HARDENED_RUNTIME: YES
-    # Sinon la Debug charge une .debug.dylib refusée par le runtime durci.
+    # Otherwise Debug loads a .debug.dylib rejected by the hardened runtime.
     ENABLE_DEBUG_DYLIB: NO
   configs:
     Debug:
       OTHER_CODE_SIGN_FLAGS: "--timestamp=none"
-    # Notarisation : horodatage sécurisé obligatoire, pas de get-task-allow.
+    # Notarization: secure timestamp required, no get-task-allow.
     Release:
       OTHER_CODE_SIGN_FLAGS: "--timestamp"
       CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO

@@ -1,7 +1,7 @@
 import AppKit
 import Bar27Core
 
-/// Icône de Bar27. Clic : masquer/révéler. Clic droit ou ⌥‑clic : menu.
+/// Bar27 icon. Click: hide/reveal. Right-click or ⌥-click: menu.
 @MainActor
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -23,8 +23,8 @@ final class StatusItemController: NSObject {
     }
 
     func updateIcon() {
-        // Pas de double chevron : c'est le glyphe du bouton de débordement natif de macOS 27
-        // (« Afficher les éléments masqués »), les deux se confondaient.
+        // No double chevron: it is the glyph of macOS 27's native overflow button
+        // ("Show Hidden Items"), the two were confused.
         let collapsed = controller.state == .collapsed
         let symbol = collapsed ? "menubar.arrow.down.rectangle" : "menubar.arrow.up.rectangle"
         statusItem.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Bar27")

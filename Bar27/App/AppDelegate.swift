@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let bundleID = Bundle.main.bundleIdentifier ?? "com.attila-krb.Bar27"
         if HeadlessCommands.run(arguments: CommandLine.arguments, selfBundleID: bundleID) { return }
 
-        // `-LayoutPath <fichier>` : layout de test (scripts/verify-*.sh), sans toucher au vrai.
+        // `-LayoutPath <file>`: test layout (scripts/verify-*.sh), without touching the real one.
         let store = UserDefaults.standard.string(forKey: "LayoutPath").map { LayoutStore(url: URL(fileURLWithPath: $0)) }
             ?? .applicationSupport(bundleID: bundleID)
         let demo = DemoMode.isEnabled(arguments: CommandLine.arguments, environment: ProcessInfo.processInfo.environment)
@@ -33,7 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !demo, !Permissions.accessibility { Permissions.requestAccessibility() }
         installTerminationSignals()
         controller.start()
-        // Premier lancement (rien n'est rangé, l'icône peut finir derrière l'encoche) ou test : on ouvre la fenêtre.
+        // First launch (nothing is arranged, the icon may end up behind the notch) or test: open the window.
         let defaults = UserDefaults.standard
         if demo || !defaults.bool(forKey: "Onboarded") || defaults.bool(forKey: "OpenLayout") {
             if !demo { defaults.set(true, forKey: "Onboarded") }
@@ -41,14 +41,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Double-clic sur Bar27 dans le Finder alors qu'il tourne : seul accès garanti si l'icône est cachée.
+    /// Double-click on Bar27 in the Finder while it is running: only guaranteed access if the icon is hidden.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showLayout()
         return false
     }
 
-    /// En natif, l'interrupteur survit au processus : SIGTERM/SIGINT passent par
-    /// `terminate` pour tout rallumer. (SIGKILL/plantage : rallumé au lancement suivant.)
+    /// In native mode, the switch outlives the process: SIGTERM/SIGINT go through
+    /// `terminate` to turn everything back on. (SIGKILL/crash: turned back on at next launch.)
     private var signalSources: [DispatchSourceSignal] = []
 
     private func installTerminationSignals() {

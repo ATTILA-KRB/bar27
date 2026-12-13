@@ -2,20 +2,20 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 
-/// Accessibility : obligatoire (lecture des items, clics système).
-/// Accès complet au disque : facultatif mais recommandé (interrupteur natif, voir NativeAllowListBackend).
-/// Screen Recording : facultatif (images réelles des items, phase 3).
+/// Accessibility: required (reading items, system clicks).
+/// Full Disk Access: optional but recommended (native switch, see NativeAllowListBackend).
+/// Screen Recording: optional (real images of items, phase 3).
 enum Permissions {
     static var accessibility: Bool { AXIsProcessTrusted() }
     static var screenRecording: Bool { CGPreflightScreenCaptureAccess() }
 
-    /// Affiche l'invite système qui renvoie vers Réglages > Confidentialité > Accessibilité.
+    /// Shows the system prompt that points to Settings > Privacy > Accessibility.
     static func requestAccessibility() {
         let key = "AXTrustedCheckOptionPrompt" as CFString
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
-    /// Pas d'API de requête ni d'invite : on mesure en lisant la préférence protégée.
+    /// No query or prompt API: we measure by reading the protected preference.
     @MainActor static var fullDiskAccess: Bool { NativeAllowListBackend.isAvailable }
 
     enum Pane: String {
@@ -29,7 +29,7 @@ enum Permissions {
         }
     }
 
-    /// Montre l'app dans le Finder, à glisser dans la liste « Accès complet au disque ».
+    /// Shows the app in the Finder, to drag into the "Full Disk Access" list.
     static func revealAppInFinder() {
         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
     }

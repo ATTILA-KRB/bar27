@@ -1,5 +1,5 @@
-// Spike E — interrupteur natif « Autoriser dans la barre des menus » (trackedApplications).
-// Usage : swift native-allow.swift list | off <bundleID> | on <bundleID>
+// Spike E — native "Allow in the menu bar" switch (trackedApplications).
+// Usage: swift native-allow.swift list | off <bundleID> | on <bundleID>
 import Foundation
 typealias Copy = @convention(c) (CFString, CFString, CFString, CFString, CFString) -> Unmanaged<CFPropertyList>?
 typealias SetV = @convention(c) (CFString, CFPropertyList?, CFString, CFString, CFString, CFString) -> Void

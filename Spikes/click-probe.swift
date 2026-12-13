@@ -1,5 +1,5 @@
-// Clique (événement non marqué, comme un vrai clic) en x,y et mesure l'ouverture d'un panneau
-// système (Centre de notifications / Centre de contrôle : fenêtre haute, couche >= 20). Puis Échap.
+// Clicks (unmarked event, like a real click) at x,y and measures the opening of a system
+// panel (Notification Center / Control Center: tall window, layer >= 20). Then Escape.
 import AppKit
 _ = NSApplication.shared
 let x = Double(CommandLine.arguments[1])!, y = Double(CommandLine.arguments[2])!
