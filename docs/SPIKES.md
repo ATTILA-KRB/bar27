@@ -1,89 +1,100 @@
-# Phase 0 — sondes (macOS 27.0.1, build 26A434, MacBook Pro Mac17,7 à encoche, 1512 pt de large)
+# Phase 0 — probes (macOS 27.0.1, build 26A434, MacBook Pro Mac17,7 with notch, 1512 pt wide)
 
-## A. Inventaire AX — `swift Spikes/ax-dump.swift` ✅
+## A. AX inventory — `swift Spikes/ax-dump.swift` ✅
 
-- Chaque process expose ses items sous l'attribut `AXExtrasMenuBar` ; les items système (horloge, batterie, Wi‑Fi, Control Center, bouton de débordement) appartiennent à `com.apple.MenuBarAgent` (pid unique).
-- Relevé : 20 items, 13 apps propriétaires. `AXIdentifier` vide pour tous ; titres souvent vides → identité = bundleID + rang, pas le titre.
-- macOS 27 a son **propre débordement** à l'encoche : item MenuBarAgent « Afficher les éléments masqués de la barre des menus » ; les items repliés derrière lui rapportent tous x ≈ 856–868 (cadres empilés) → ne pas déduire la visibilité du cadre.
-- **Coût : 1,9 s** en balayant séquentiellement les 129 apps (timeout AX 250 ms). À faire en phase 1 : ne balayer que les apps connues pour avoir des items + balayage parallèle + cache court (Ice : 120 ms).
+- Every process exposes its items under the `AXExtrasMenuBar` attribute; the system items (clock, battery, Wi‑Fi, Control Center, overflow button) belong to `com.apple.MenuBarAgent` (single pid).
+- Result: 20 items, 13 owning apps. `AXIdentifier` is empty for all of them; titles are often empty → identity = bundleID + rank, not title.
+- macOS 27 has its **own overflow** at the notch: a MenuBarAgent item "Afficher les éléments masqués de la barre des menus" (Show hidden menu bar items); the items collapsed behind it all report x ≈ 856–868 (stacked frames) → do not infer visibility from the frame.
+- **Cost: 1.9 s** when sweeping the 129 apps sequentially (AX timeout 250 ms). To do in phase 1: sweep only the apps known to have items + parallel sweep + short cache (Ice: 120 ms).
 
-## B. Assertion assessment mode — `Spikes/assertion/run.sh` ✅
+## B. Assessment mode assertion — `Spikes/assertion/run.sh` ✅
 
-- `MenuBarClientCore` se charge, les classes `MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion` répondent aux 3 sélecteurs.
-- App `.app` signée Developer ID (équipe 5FMH389VS7) : activation **acceptée sans erreur en 71 ms**, `invalidate` OK, process terminé proprement.
-- **Effet visuel vérifié** : pendant l'assertion, seuls Claude (allowlisté) et les items système restent ; tout réapparaît après `invalidate`.
-- Capture : `screencapture` rend du noir quand une app est en plein écran (barre cachée). En revanche, ScreenCaptureKit capture les fenêtres de MenuBarAgent (couche 24, 1512×33, `onScreen=false`) même en plein écran → `Spikes/mba-capture.swift`. Initialiser `NSApplication.shared` avant, sinon `CGS_REQUIRE_INIT` fait avorter le binaire.
+- `MenuBarClientCore` loads, and the classes `MBAssessmentModeConfiguration` / `MBAssessmentModeAssertion` respond to the 3 selectors.
+- Developer ID–signed `.app` (team 5FMH389VS7): activation **accepted without error in 71 ms**, `invalidate` OK, process exited cleanly.
+- **Visual effect verified**: during the assertion, only Claude (allowlisted) and the system items remain; everything reappears after `invalidate`.
+- Capture: `screencapture` returns black when an app is full screen (menu bar hidden). ScreenCaptureKit, however, captures the MenuBarAgent windows (layer 24, 1512×33, `onScreen=false`) even in full screen → `Spikes/mba-capture.swift`. Initialize `NSApplication.shared` first, otherwise `CGS_REQUIRE_INIT` aborts the binary.
 
-## C. Spacer — non lancé
+## C. Spacer — not run
 
-Repli seulement. Ice 2 le plafonne à ½ écran sur macOS 27 et le réserve aux configurations à encoche. À sonder seulement si B échoue.
+Fallback only. Ice 2 caps it at ½ screen on macOS 27 and reserves it for notched configurations. Probe only if B fails.
 
-## D. Clic système pendant une assertion — repris des mesures d'Ice (PR #995), à revérifier en phase 2
+## D. System click during an assertion — taken from Ice's measurements (PR #995), to re-verify in phase 2
 
-Les clics sur l'horloge, la batterie ou le Wi‑Fi sont ignorés tant que l'assertion est active. Il faut retenir le clic, lever l'assertion, puis le rejouer. Une levée de 80 ms ou plus fait passer 16 clics sur 16 ; à 60 ms, 1 sur 16 est perdu. Control Center s'ouvre par `AXPress` sans levée. Appliquer une assertion bloque MenuBarAgent 100 à 150 ms.
+Clicks on the clock, battery or Wi‑Fi are ignored while the assertion is active. The click has to be held back, the assertion lifted, then the click replayed. A lift of 80 ms or more lets 16 clicks out of 16 through; at 60 ms, 1 in 16 is lost. Control Center opens through `AXPress` without a lift. Applying an assertion blocks MenuBarAgent for 100 to 150 ms.
 
-## Verdict : GO (04/11/2026)
+## Verdict: GO (2026-11-04)
 
-## Phase 1 — socle ✅
+## Phase 1 — foundation ✅
 
-- `swift test` : 7 tests du planificateur et du stockage (Bar27Core).
-- `scripts/build.sh` : app signée Developer ID (Debug comprise : `ENABLE_DEBUG_DYLIB=NO`).
-- Lecture AX parallèle : **588 ms** contre 1,9 s en séquentiel.
-- `scripts/verify-conceal.sh com.openai.codex` : seule Codex disparaît (les icônes repliées à l'encoche reprennent sa place), puis tout revient.
-- Lancée, l'app publie son icône (`com.attila-krb.Bar27`)… **repliée derrière le débordement de l'encoche** (x = 869), comme toute nouvelle icône. À traiter en phase 2 : l'icône Bar27 doit rester accessible.
+- `swift test`: 7 scheduler and storage tests (Bar27Core).
+- `scripts/build.sh`: Developer ID–signed app (Debug included: `ENABLE_DEBUG_DYLIB=NO`).
+- Parallel AX read: **588 ms** versus 1.9 s sequentially.
+- `scripts/verify-conceal.sh com.openai.codex`: only Codex disappears (the icons collapsed at the notch take its place), then everything comes back.
+- Once launched, the app publishes its icon (`com.attila-krb.Bar27`)… **collapsed behind the notch overflow** (x = 869), like any new icon. To handle in phase 2: the Bar27 icon must stay reachable.
 
-## Phase 2 — constats (2026-11-04)
+## Phase 2 — findings (2026-11-04)
 
-- **Relais de clics (assertion)** : `scripts/verify-click-bridge.sh` donne 6/6 et 8/8 clics sur l'horloge qui ouvrent le Centre de notifications, en 190–245 ms contre 150 ms sans Bar27. Le contrôle négatif (`EXTRA_ARGS="-DisableClickBridge YES"`) donne 0/4 : le relais est bien nécessaire et efficace.
-- **Raccourci ⌃⌥⌘B (Carbon)** : il fonctionne. Un `CGEvent` clavier synthétique ne l'atteint pas, alors qu'un `osascript`/System Events l'atteint. C'est donc une limite de l'injecteur de test, pas de l'app.
-- **Re-masquage auto** : il est différé si un menu est ouvert ou si le pointeur est dans la barre. Le cycle masqué → révélé → remasqué en 3 s est validé (`scripts/verify-toggle.sh`). Piège : `-Clé 3` passé en argument arrive comme une chaîne, il faut donc lire avec `double(forKey:)`.
-- **Icône de Bar27 sous assertion** : MenuBarAgent la retire aussi (dans l'AX, x = 7 ; à l'écran, elle n'est pas dessinée), même quand elle est dans l'allowlist. Ice fait le même constat (`Concealer27.swift`). Il ne reste donc que le raccourci pour révéler. Une fois révélée sans section « toujours masquée », l'assertion est levée et l'icône revient.
-- **Interrupteur natif** (`trackedApplications`, `group.com.apple.controlcenter`) : sans accès complet au disque, sandboxd refuse `kTCCServiceSystemPolicyAppDataDetailed`, avec « user interaction not allowed » et sans invite. Une fois l'accès accordé à Bar27.app (lancée par `open`), `scripts/verify-native.sh` passe entièrement :
-  - masquage effectif, confirmé par capture ;
-  - l'icône de Bar27 reste visible ;
-  - 4/4 clics système sans relais ;
-  - le raccourci rallume puis éteint ;
-  - après un SIGTERM, tout est rallumé ;
-  - après un SIGKILL, l'app reste éteinte puis se rallume au lancement suivant.
+- **Click relay (assertion)**: `scripts/verify-click-bridge.sh` gives 6/6 and 8/8 clock clicks that open "Centre de notifications" (Notification Center), in 190–245 ms versus 150 ms without Bar27. The negative control (`EXTRA_ARGS="-DisableClickBridge YES"`) gives 0/4: the relay is indeed necessary and effective.
+- **Shortcut ⌃⌥⌘B (Carbon)**: it works. A synthetic keyboard `CGEvent` does not reach it, while an `osascript`/System Events keystroke does. So this is a limit of the test injector, not of the app.
+- **Auto re-hide**: it is deferred if a menu is open or if the pointer is in the bar. The hidden → revealed → hidden again cycle in 3 s is validated (`scripts/verify-toggle.sh`). Pitfall: `-Key 3` passed as an argument arrives as a string, so it has to be read with `double(forKey:)`.
+- **Bar27 icon under assertion**: MenuBarAgent removes it too (in AX, x = 7; on screen, it is not drawn), even when it is in the allowlist. Ice makes the same observation (`Concealer27.swift`). So the shortcut is the only way left to reveal. Once revealed with no "always hidden" section, the assertion is lifted and the icon comes back.
+- **Native switch** (`trackedApplications`, `group.com.apple.controlcenter`): without Full Disk Access, sandboxd denies `kTCCServiceSystemPolicyAppDataDetailed`, with "user interaction not allowed" and no prompt. Once access is granted to Bar27.app (launched with `open`), `scripts/verify-native.sh` passes completely:
+  - hiding takes effect, confirmed by capture;
+  - the Bar27 icon stays visible;
+  - 4/4 system clicks without a relay;
+  - the shortcut turns items back on, then off;
+  - after a SIGTERM, everything is turned back on;
+  - after a SIGKILL, the app stays off, then turns back on at the next launch.
 
-  L'élément AX de l'app éteinte reste présent : sa présence ne prouve pas qu'elle est visible.
-- **Piège de test** : Bar27 lancé seul et qui lit un fichier dans `~/Documents` reste bloqué sur l'invite TCC « Documents ». Les layouts de test sont donc placés dans `$TMPDIR/bar27-verify`.
+  The AX element of the turned-off app stays present: its presence does not prove it is visible.
+- **Test pitfall**: Bar27 launched alone and reading a file in `~/Documents` stays blocked on the "Documents" TCC prompt. The test layouts are therefore placed in `$TMPDIR/bar27-verify`.
 
-## Phase 3 — usage réel (2026-11-04)
+## Phase 3 — real use (2026-11-04)
 
-- Révélation au survol d'une zone vide (secours : seul accès sans l'icône, retirée sous assertion). Zone vide = `AXUIElementCopyElementAtPosition` rend `AXMenuBar` (et non `AXMenuBarItem`) ; test hors fil principal, seulement pointeur dans la barre, 0,35 s d'arrêt, une fois par survol. `scripts/verify-hover.sh` + négatifs (`HOVER=NO`, `HOVER_X=clock`).
-- Piège de test : la zone vide dépend des menus de l'app au premier plan (Dia jusqu'à x = 620) et les icônes se décalent sous assertion → x mesurés à chaque passage (`Spikes/empty-x.swift`, `--dump-items`), jamais codés en dur.
-- Fenêtre « Organiser » : liste les apps rangées même absentes de la barre (non lancées, ou masquées donc invisibles à l'AX), suivi des autorisations toutes les 2 s, bascule de méthode sans relance (contrôle toutes les 5 s, sauf échec d'écriture native), réglages, remise à zéro. Ouverte au premier lancement et sur double-clic Finder (`applicationShouldHandleReopen`).
+- Reveal on hovering an empty area (fallback: the only access without the icon, which is removed under assertion). Empty area = `AXUIElementCopyElementAtPosition` returns `AXMenuBar` (not `AXMenuBarItem`); test done off the main thread, only with the pointer in the bar, 0.35 s pause, once per hover. `scripts/verify-hover.sh` + negatives (`HOVER=NO`, `HOVER_X=clock`).
+- Test pitfall: the empty area depends on the menus of the frontmost app (Dia up to x = 620) and the icons shift under assertion → x measured on every run (`Spikes/empty-x.swift`, `--dump-items`), never hard-coded.
+- "Arrange" window: lists the stored apps even when they are absent from the bar (not running, or hidden and therefore invisible to AX), permission tracking every 2 s, method switch without relaunch (check every 5 s, except on native write failure), settings, reset. Opened on first launch and on Finder double-click (`applicationShouldHandleReopen`).
 
-## Apps non masquées en natif (2026-11-15)
+## Apps not hidden natively (2026-11-15)
 
-- **Assistant porteur de l'icône** : l'icône de Gemini appartient à `com.google.GeminiMacOS.launcher` (`Gemini.app/Contents/Helpers/GeminiAppLauncher.app`), mais `trackedApplications` la range sous `com.google.GeminiMacOS`. Invariant : le layout garde le bundleID du propriétaire AX ; l'interrupteur natif résout la clé suivie en remontant les `.app` englobantes (`TrackedApplications.trackedKey`, `NativeAllowListBackend.containingBundleIDs`).
-- **Éléments système hors interrupteur** : Spotlight (`com.apple.campo`, « Siri AI.app ») n'est pas dans `trackedApplications` ; sa préférence `NSStatusItem VisibleCC Item-0` (domaine `com.apple.campo`) n'est pas relue à chaud (vérifié : écrite à false, l'item reste). En natif il reste donc visible ; Bar27 le signale (`unconcealable`, fenêtre Organiser) au lieu de l'ignorer en silence. Seule l'assertion le masque : option « Masquer aussi Spotlight et les éléments système » (`ConcealSystemItems`), assertion limitée au résidu non suivi, interrupteur natif pour le reste. Vérifié par capture : Spotlight masqué, icône Bar27 **toujours visible** (contrairement à l'assertion seule de la phase 2), journal `VisibilityRestrictionAssertion session activated`.
+- **Helper app carrying the icon**: the Gemini icon belongs to `com.google.GeminiMacOS.launcher` (`Gemini.app/Contents/Helpers/GeminiAppLauncher.app`), but `trackedApplications` files it under `com.google.GeminiMacOS`. Invariant: the layout keeps the bundleID of the AX owner; the native switch resolves the tracked key by walking up the enclosing `.app` bundles (`TrackedApplications.trackedKey`, `NativeAllowListBackend.containingBundleIDs`).
+- **System items outside the switch**: Spotlight (`com.apple.campo`, "Siri AI.app") is not in `trackedApplications`; its preference `NSStatusItem VisibleCC Item-0` (domain `com.apple.campo`) is not re-read live (verified: written to false, the item stays). In native mode it therefore stays visible; Bar27 flags it (`unconcealable`, Arrange window) instead of silently ignoring it. Only the assertion hides it: option "Also hide Spotlight and system items" (`ConcealSystemItems`), assertion limited to the untracked remainder, native switch for the rest. Verified by capture: Spotlight hidden, Bar27 icon **still visible** (unlike the assertion alone in phase 2), log `VisibilityRestrictionAssertion session activated`.
 
-## Relais de clic : AXPress d'abord, levée seulement pour l'horloge (2026-11-17)
+## Click relay: AXPress first, lift only for the clock (2026-11-17)
 
-- **Symptôme** : avec « Masquer aussi Spotlight » (assertion résiduelle), un clic sur la batterie fait glisser toute la barre puis la ramène, et ouvre parfois le mauvais panneau (Wi‑Fi → batterie, batterie → Spotlight, horloge → Control Center). C'est intermittent.
-- **Cause** : sous assertion, MenuBarAgent ignore les clics souris. L'ancien relais levait donc l'assertion et rejouait le clic. Mais la levée réaffiche ce que l'assertion masque : Spotlight, et « **À l'écoute** » si un média a joué récemment (d'où l'intermittence). La barre glisse (−32 pt) **et les items changent de rang** : « À l'écoute » s'insère avant le Wi‑Fi. Rejouer aux coordonnées d'origine, comme en 0.2.0, ou au rang d'origine, comme en 0.2.1, visait le voisin. La recomposition arrive 90 à 340 ms après la levée ; un clic rejoué avant est souvent perdu.
-- **Faits mesurés** (macOS 27.0.1) :
-  - Chaque item système est un `AXHostingView` ; son enfant `AXMenuBarItem` porte `AXIdentifier` (`com.apple.menuextra.{sound,now-playing,wifi,battery,controlcenter,clock}`) et l'action `AXPress`.
-  - **`AXPress` est honoré sous assertion** pour le son, le Wi‑Fi, la batterie et Control Center (16/16), en environ 25 ms et sans rien lever.
-  - L'horloge renvoie un succès à `AXPress` sans rien ouvrir. `postToPid` et `cgSessionEventTap` restent ignorés eux aussi.
-- **Invariants** (`ClickBridgeRule`) :
-  1. Un item s'identifie par `AXIdentifier`, jamais par rang ni par coordonnées.
-  2. On essaie `AXPress` d'abord, sans levée (`canPress`). Seule l'horloge (`pressIgnored`) ou un `AXPress` refusé passe par la levée.
-  3. Après une levée, on attend que la barre soit stable (deux lectures identiques après un changement, plafond de 450 ms), puis on rejoue dans le nouveau cadre de l'item retrouvé par identifiant.
-  4. Les items système sont relus après **chaque** application, y compris en natif.
-- **Vérifié** sur le binaire installé :
-  - AXPress : 16/16 (son, Wi‑Fi, batterie, Control Center), et la barre reste immobile pendant le clic sur la batterie.
-  - Horloge : 12/12. La sonde `nctrace` suit le Centre de notifications ; `which` se trompe quand un panneau reste ouvert d'un essai à l'autre.
-- **Les assertions ne se cumulent pas** : la dernière posée l'emporte. Un `--conceal` lancé pendant que Bar27 tourne réaffiche Spotlight.
+- **Symptom**: with "Also hide Spotlight" (residual assertion), a click on the battery makes the whole bar slide and then come back, and sometimes opens the wrong panel (Wi‑Fi → battery, battery → Spotlight, clock → Control Center). It is intermittent.
+- **Cause**: under assertion, MenuBarAgent ignores mouse clicks. The old relay therefore lifted the assertion and replayed the click. But the lift shows again what the assertion hides: Spotlight, and "**À l'écoute**" (Now Playing) if media played recently (hence the intermittence). The bar slides (−32 pt) **and the items change rank**: "À l'écoute" (Now Playing) is inserted before Wi‑Fi. Replaying at the original coordinates, as in 0.2.0, or at the original rank, as in 0.2.1, hit the neighbor. The recomposition arrives 90 to 340 ms after the lift; a click replayed before that is often lost.
+- **Measured facts** (macOS 27.0.1):
+  - Each system item is an `AXHostingView`; its `AXMenuBarItem` child carries `AXIdentifier` (`com.apple.menuextra.{sound,now-playing,wifi,battery,controlcenter,clock}`) and the `AXPress` action.
+  - **`AXPress` is honored under assertion** for sound, Wi‑Fi, battery and Control Center (16/16), in about 25 ms and without lifting anything.
+  - The clock returns success to `AXPress` without opening anything. `postToPid` and `cgSessionEventTap` are ignored as well.
+- **Invariants** (`ClickBridgeRule`):
+  1. An item is identified by `AXIdentifier`, never by rank or coordinates.
+  2. Try `AXPress` first, without a lift (`canPress`). Only the clock (`pressIgnored`) or a refused `AXPress` goes through the lift.
+  3. After a lift, wait for the bar to be stable (two identical reads after a change, 450 ms cap), then replay in the new frame of the item found again by identifier.
+  4. System items are re-read after **every** apply, including in native mode.
+- **Verified** on the installed binary:
+  - AXPress: 16/16 (sound, Wi‑Fi, battery, Control Center), and the bar stays still during the battery click.
+  - Clock: 12/12. The `nctrace` probe follows "Centre de notifications" (Notification Center); `which` gets it wrong when a panel stays open from one trial to the next.
+- **Assertions do not stack**: the last one set wins. A `--conceal` launched while Bar27 is running shows Spotlight again.
 
-## Assistant « Accès complet au disque » (2026-11-18)
+## "Full Disk Access" guide (2026-11-18)
 
-- **Constat** : l'accès complet au disque n'a ni API de requête ni invite ; il faut ajouter l'app dans la liste (« + » ou glisser-déposer). Sur macOS 27.0.1, `x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles` et `…com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles` ouvrent tous deux le volet ; la fenêtre Réglages se lit par AX (`AXMainWindow`, position et taille ; titre « Accès complet au disque »).
-- **Assistant** (`PermissionGuide`) : `NSPanel` non activant, niveau flottant, calé à gauche de la fenêtre Réglages (sinon à droite, sinon en bas à l'intérieur ; `GuidePlacement`, testé), avec l'icône de Bar27 à glisser (URL du bundle, comme un glisser depuis le Finder). Il suit la fenêtre toutes les 0,25 s, se cache quand une autre app passe au premier plan, se ferme si Réglages se ferme, et affiche « Accès accordé » 1,5 s avant de se fermer. Sans Accessibilité ou sans fenêtre Réglages au bout de 5 s : repli sur le Finder (ancien comportement).
-- **Invariants** :
-  1. Le cadre AX (origine haut-gauche) se convertit avec la hauteur de l'écran **principal** (`GuidePlacement.cocoaRect`).
-  2. Réglages peut s'ouvrir sur un autre espace : pendant l'animation, les fenêtres ont un x négatif (CGWindowList) ; le panneau est réaffiché sur l'espace actif (`isOnActiveSpace`), jamais placé d'après une capture unique.
-  3. L'icône vient de `NSApp.applicationIconImage` (copie à 64 pt) : `NSWorkspace.icon(forFile:)` renvoie l'icône générique pour un build frais, et une `NSImageView` sans taille intrinsèque fixée déborde de son cadre SwiftUI.
-- **Vérifié** (`--permission-guide <s>`, accord simulé) : panneau à x 243→503 contre Réglages à x 515, centré verticalement, flèche vers la liste, texte non coupé (capture + vision) ; fermeture après l'accord ; caché quand Dia est au premier plan. **Non vérifié** : le dépôt réel dans la liste (Bar27 y figure déjà sur ce Mac).
+- **Finding**: Full Disk Access has no query API and no prompt; the app has to be added to the list ("+" or drag and drop). On macOS 27.0.1, `x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles` and `…com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles` both open the pane; the System Settings window is read through AX (`AXMainWindow`, position and size; title "Accès complet au disque" (Full Disk Access)).
+- **Guide** (`PermissionGuide`): non-activating `NSPanel`, floating level, placed to the left of the System Settings window (otherwise to the right, otherwise at the bottom, inside; `GuidePlacement`, tested), with the Bar27 icon to drag (bundle URL, like a drag from the Finder). It follows the window every 0.25 s, hides when another app comes to the front, closes if System Settings closes, and shows "Access granted" for 1.5 s before closing. Without Accessibility or without a System Settings window after 5 s: fallback to the Finder (old behavior).
+- **Invariants**:
+  1. The AX frame (top-left origin) is converted using the height of the **main** screen (`GuidePlacement.cocoaRect`).
+  2. System Settings may open on another space: during the animation, the windows have a negative x (CGWindowList); the panel is shown again on the active space (`isOnActiveSpace`), never placed from a single capture.
+  3. The icon comes from `NSApp.applicationIconImage` (copy at 64 pt): `NSWorkspace.icon(forFile:)` returns the generic icon for a fresh build, and an `NSImageView` without a fixed intrinsic size overflows its SwiftUI frame.
+- **Verified** (`--permission-guide <s>`, simulated grant): panel at x 243→503 versus System Settings at x 515, vertically centered, arrow pointing to the list, text not clipped (capture + vision); closes after the grant; hidden when Dia is in front. **Not verified**: the actual drop into the list (Bar27 is already in it on this Mac).
+
+## English as the source language (2026-12-13)
+
+- **Finding**: the String Catalog had French as its source language and `developmentLanguage: fr`. A Mac whose preferred languages include neither English nor French then falls back to the development language, so it would have shown French. Comments, log messages, CLI output and these docs were in French too, in a public repository.
+- **Invariants**:
+  1. `Localizable.xcstrings` has `sourceLanguage: en`; each key is its own English text (for a plural, the "other" form). French is a translation. `project.yml` sets `developmentLanguage: en` and `CFBundleLocalizations: [en, fr]`.
+  2. `scripts/check-localization.py` (run by `scripts/test.sh`) fails if the source language is not `en`, if an English value differs from its key, if a translation is missing, or if a translation changes the format specifiers or their order.
+  3. Log messages are English and are not localized. The `verify-*` scripts filter the log by message text (`Plan applied`, `Click relayed`, `Turned off`…): change a message and its script together.
+  4. Everything versioned is written in English: code comments, script output, docs, changelog, commit and PR titles. The one exception is `README.fr.md` and its screenshot.
+  5. Strings observed on the French test Mac (window owner "Centre de notifications", item title "À l'écoute") are measurements: they stay as observed, with the English name next to them.
+- **Verified**: demo window launched with `-AppleLanguages "(de)"`, `"(fr)"` and `"(en)"` (capture + vision): German falls back to English, French is fully French, English is fully English. `scripts/test.sh` passes.
