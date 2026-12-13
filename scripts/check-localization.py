@@ -6,8 +6,9 @@
 - every entry has a non-empty en and fr translation (or plural variations);
 - format specifiers (%@, %lld...) are the same, in the same order, in the key and in every
   translation;
-- every localizable string literal in the code (String(localized:), Text, Button, Toggle,
-  Picker, TableColumn, Label, LabeledContent, confirmationDialog) has an entry.
+- every localizable string literal in the code (String(localized:), the SwiftUI views listed in
+  CALL, and the `title:` / `detail:` / `button:` / `prompt:` arguments of our own views) has an entry;
+- every entry is used by at least one source file.
 """
 import json, pathlib, re, sys
 
@@ -53,7 +54,14 @@ for key, entry in strings.items():
                 errors.append(f"{key!r}: format specifiers differ in {lang} ({v!r})")
 
 # --- String literals in the code ------------------------------------------------------
-CALL = re.compile(r'(?:String\(localized:|\b(?:Text|Toggle|Button|Picker|TableColumn|Label|LabeledContent|confirmationDialog)\()\s*"')
+CALL = re.compile(
+    r'(?:String\(localized:'
+    r'|\b(?:Text|Toggle|Button|Picker|TableColumn|Label|LabeledContent|confirmationDialog|Section|Link|TextField|Tab|Recorder|Stepper|Menu)\('
+    r'|\b(?:title|detail|button|prompt):)\s*"'
+)
+
+
+NESTED = set()  # literals found inside an interpolation
 
 
 def read_literal(src, i):
@@ -68,7 +76,8 @@ def read_literal(src, i):
             while depth:  # interpolation, with nested strings
                 c = src[i]
                 if c == '"':
-                    _, i = read_literal(src, i + 1)
+                    nested, i = read_literal(src, i + 1)
+                    NESTED.add(nested)
                     continue
                 depth += (c == "(") - (c == ")")
                 i += 1
@@ -94,6 +103,20 @@ for path in sorted((root / "Bar27").rglob("*.swift")):
         if key not in normalized:
             line = src.count("\n", 0, m.start()) + 1
             errors.append(f"{path.relative_to(root)}:{line}: {key!r} is not in the catalog")
+
+# --- Catalog entries nothing refers to -------------------------------------------------
+literals = set()
+for path in sorted(list((root / "Bar27").rglob("*.swift")) + list((root / "Packages").rglob("Sources/**/*.swift"))):
+    src = path.read_text()
+    i = src.find('"')
+    while i != -1:
+        key, end = read_literal(src, i + 1)
+        literals.add(key)
+        i = src.find('"', end)
+literals |= NESTED
+for norm, key in normalized.items():
+    if norm not in literals:
+        errors.append(f"{key!r} is in the catalog but no source file uses it")
 
 if errors:
     print("\n".join(errors))

@@ -53,3 +53,31 @@ import Testing
     #expect(Set(names) == ["Calendar", "Music", "Notes", "Weather"])
     #expect(DemoMode.concealedBundleIDs(layout: Layout()).isEmpty)
 }
+
+@Test func filterMatchesEveryWordInNameOrBundleID() {
+    let rows = [
+        LayoutRow(bundleID: "com.apple.weather", name: "Météo", itemCount: 1, isRunning: true, section: .hidden),
+        LayoutRow(bundleID: "com.apple.Music", name: "Music", itemCount: 2, isRunning: true, section: .visible),
+        LayoutRow(bundleID: "ch.protonvpn.mac", name: "Proton VPN", itemCount: 0, isRunning: false, section: .alwaysHidden),
+    ]
+    #expect(LayoutRows.filter(rows, query: "") == rows)
+    #expect(LayoutRows.filter(rows, query: "  ") == rows)
+    #expect(LayoutRows.filter(rows, query: "meteo").map(\.bundleID) == ["com.apple.weather"])
+    #expect(LayoutRows.filter(rows, query: "APPLE").count == 2)
+    #expect(LayoutRows.filter(rows, query: "vpn proton").map(\.name) == ["Proton VPN"])
+    #expect(LayoutRows.filter(rows, query: "apple vpn").isEmpty)
+}
+
+@Test func sectionRankOrdersVisibleHiddenAlwaysHidden() {
+    let rank = { (s: Section) in LayoutRow(bundleID: "a", name: "A", itemCount: 0, isRunning: false, section: s).sectionRank }
+    #expect(rank(.visible) < rank(.hidden))
+    #expect(rank(.hidden) < rank(.alwaysHidden))
+}
+
+@Test func assignSeveralAppsAtOnce() {
+    var layout = Layout(sections: ["a": .hidden])
+    layout.assign(["a", "b", "c"], to: .alwaysHidden)
+    #expect(layout.sections == ["a": .alwaysHidden, "b": .alwaysHidden, "c": .alwaysHidden])
+    layout.assign(["a", "c"], to: .visible)
+    #expect(layout.sections == ["b": .alwaysHidden])
+}

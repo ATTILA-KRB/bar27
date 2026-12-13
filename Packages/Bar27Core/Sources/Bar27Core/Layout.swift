@@ -16,6 +16,10 @@ public struct Layout: Codable, Equatable, Sendable {
     public mutating func assign(_ bundleID: String, to section: Section) {
         if section == .visible { sections.removeValue(forKey: bundleID) } else { sections[bundleID] = section }
     }
+
+    public mutating func assign(_ bundleIDs: some Sequence<String>, to section: Section) {
+        for bundleID in bundleIDs { assign(bundleID, to: section) }
+    }
 }
 
 /// Atomic read/write of the layout as JSON.

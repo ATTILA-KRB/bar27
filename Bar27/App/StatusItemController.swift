@@ -6,18 +6,19 @@ import Bar27Core
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let controller: ConcealmentController
-    private let openDiagnostic: () -> Void
+    private let updater: Updater
+    private let openSettings: (SettingsModel.Tab) -> Void
 
-    init(controller: ConcealmentController, openDiagnostic: @escaping () -> Void) {
+    init(controller: ConcealmentController, updater: Updater, openSettings: @escaping (SettingsModel.Tab) -> Void) {
         self.controller = controller
-        self.openDiagnostic = openDiagnostic
+        self.updater = updater
+        self.openSettings = openSettings
         super.init()
         statusItem.autosaveName = "Bar27.Main"
         if let button = statusItem.button {
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.setAccessibilityLabel("Bar27")
         }
         updateIcon()
     }
@@ -28,7 +29,10 @@ final class StatusItemController: NSObject {
         let collapsed = controller.state == .collapsed
         let symbol = collapsed ? "menubar.arrow.down.rectangle" : "menubar.arrow.up.rectangle"
         statusItem.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Bar27")
-        statusItem.button?.toolTip = collapsed ? String(localized: "Bar27 — show hidden icons (⌃⌥⌘B)") : String(localized: "Bar27 — hide icons (⌃⌥⌘B)")
+        let action = collapsed ? String(localized: "Bar27 — show hidden icons") : String(localized: "Bar27 — hide icons")
+        // VoiceOver reads the action, not just the app name.
+        statusItem.button?.setAccessibilityLabel(action)
+        statusItem.button?.toolTip = Shortcut.label.map { "\(action) (\($0))" } ?? action
     }
 
     @objc private func clicked() {
@@ -47,13 +51,17 @@ final class StatusItemController: NSObject {
         menu.addItem(withTitle: toggleTitle, action: #selector(toggleFromMenu), keyEquivalent: "").target = self
         menu.addItem(withTitle: String(localized: "Show All"), action: #selector(revealAll), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        let login = menu.addItem(withTitle: String(localized: "Open at Login"), action: #selector(toggleLogin), keyEquivalent: "")
-        login.target = self
-        login.state = LoginItem.isEnabled ? .on : (LoginItem.needsApproval ? .mixed : .off)
-        menu.addItem(withTitle: String(localized: "Arrange the Bar…"), action: #selector(diagnostic), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Arrange the Bar…"), action: #selector(arrange), keyEquivalent: "").target = self
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: ",").target = self
         if !Permissions.accessibility {
             menu.addItem(withTitle: String(localized: "Allow Accessibility…"), action: #selector(requestAX), keyEquivalent: "").target = self
         }
+        menu.addItem(.separator())
+        if updater.isEnabled {
+            let title = updater.updateAvailable ? String(localized: "Update Available…") : String(localized: "Check for Updates…")
+            menu.addItem(withTitle: title, action: #selector(checkForUpdates), keyEquivalent: "").target = self
+        }
+        menu.addItem(withTitle: String(localized: "About Bar27"), action: #selector(about), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Quit Bar27"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
@@ -63,7 +71,9 @@ final class StatusItemController: NSObject {
 
     @objc private func toggleFromMenu() { controller.toggle(); updateIcon() }
     @objc private func revealAll() { controller.set(.revealedAll); updateIcon() }
-    @objc private func diagnostic() { openDiagnostic() }
-    @objc private func toggleLogin() { LoginItem.toggleReportingProblems() }
+    @objc private func arrange() { openSettings(.apps) }
+    @objc private func settings() { openSettings(.general) }
+    @objc private func about() { openSettings(.about) }
+    @objc private func checkForUpdates() { updater.checkForUpdates() }
     @objc private func requestAX() { Permissions.requestAccessibility() }
 }

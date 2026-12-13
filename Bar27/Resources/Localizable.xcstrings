@@ -110,53 +110,104 @@
         }
       }
     },
-    "10 s": {
+    "%lld s": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 s"
+            "value": "%lld s"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "10 s"
+            "value": "%lld s"
           }
         }
       }
     },
-    "30 s": {
+    "%lld selected": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 s"
+            "value": "%lld selected"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 s"
+            "value": "%lld sélectionnées"
           }
         }
       }
     },
-    "5 s": {
+    "**Visible** stays in the menu bar. **Hidden** comes back with a click on the Bar27 icon, a hover over an empty area of the menu bar, or the keyboard shortcut. **Always hidden** only comes back with **Show All**.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 s"
+            "value": "**Visible** stays in the menu bar. **Hidden** comes back with a click on the Bar27 icon, a hover over an empty area of the menu bar, or the keyboard shortcut. **Always hidden** only comes back with **Show All**."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 s"
+            "value": "**Visible** reste dans la barre des menus. **Masqué** revient d'un clic sur l'icône Bar27, au survol d'une zone vide de la barre des menus ou avec le raccourci clavier. **Toujours masqué** ne revient qu'avec **Tout afficher**."
+          }
+        }
+      }
+    },
+    "A menu bar manager for macOS 27. Free software under the GPLv3.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A menu bar manager for macOS 27. Free software under the GPLv3."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gestionnaire de barre des menus pour macOS 27. Logiciel libre sous GPLv3."
+          }
+        }
+      }
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos"
+          }
+        }
+      }
+    },
+    "About Bar27": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Bar27"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de Bar27"
           }
         }
       }
@@ -191,6 +242,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accessibilité (obligatoire)"
+          }
+        }
+      }
+    },
+    "Accessibility is required to read the menu bar. Full Disk Access is recommended: Bar27 then uses macOS's own switch, which is cleaner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility is required to read the menu bar. Full Disk Access is recommended: Bar27 then uses macOS's own switch, which is cleaner."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'accessibilité est obligatoire pour lire la barre des menus. L'accès complet au disque est recommandé : Bar27 utilise alors l'interrupteur de macOS, plus propre."
           }
         }
       }
@@ -297,19 +365,19 @@
         }
       }
     },
-    "Approval required": {
+    "Apps": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approval required"
+            "value": "Apps"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisation requise"
+            "value": "Apps"
           }
         }
       }
@@ -331,23 +399,6 @@
         }
       }
     },
-    "Arrange the Menu Bar": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrange the Menu Bar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Organiser la barre des menus"
-          }
-        }
-      }
-    },
     "Automatic": {
       "extractionState": "manual",
       "localizations": {
@@ -365,53 +416,53 @@
         }
       }
     },
-    "Bar27 couldn't change the open-at-login setting: %@": {
+    "Bar27 does not move icons one by one. For each app, you choose whether its icons stay in the menu bar.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bar27 couldn't change the open-at-login setting: %@"
+            "value": "Bar27 does not move icons one by one. For each app, you choose whether its icons stay in the menu bar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bar27 n'a pas pu modifier l'ouverture à la connexion : %@"
+            "value": "Bar27 ne déplace pas les icônes une par une. Pour chaque app, vous choisissez si ses icônes restent dans la barre des menus."
           }
         }
       }
     },
-    "Bar27 — hide icons (⌃⌥⌘B)": {
+    "Bar27 — hide icons": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bar27 — hide icons (⌃⌥⌘B)"
+            "value": "Bar27 — hide icons"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bar27 — masquer (⌃⌥⌘B)"
+            "value": "Bar27 — masquer les icônes"
           }
         }
       }
     },
-    "Bar27 — show hidden icons (⌃⌥⌘B)": {
+    "Bar27 — show hidden icons": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bar27 — show hidden icons (⌃⌥⌘B)"
+            "value": "Bar27 — show hidden icons"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bar27 — afficher les icônes masquées (⌃⌥⌘B)"
+            "value": "Bar27 — afficher les icônes masquées"
           }
         }
       }
@@ -450,53 +501,70 @@
         }
       }
     },
-    "Can't open at login": {
+    "Check for Updates…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't open at login"
+            "value": "Check for Updates…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouverture à la connexion impossible"
+            "value": "Rechercher les mises à jour…"
           }
         }
       }
     },
-    "Cancel": {
+    "Check for updates automatically": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Check for updates automatically"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler"
+            "value": "Rechercher automatiquement les mises à jour"
           }
         }
       }
     },
-    "Choose which apps stay visible. “Hidden”: shown with a click on Bar27, by hovering an empty area of the menu bar, or with ⌃⌥⌘B. “Always hidden”: only with “Show All”.": {
+    "Choose which apps stay visible. “Hidden”: shown with a click on Bar27, by hovering an empty area of the menu bar, or with the keyboard shortcut. “Always hidden”: only with “Show All”.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose which apps stay visible. “Hidden”: shown with a click on Bar27, by hovering an empty area of the menu bar, or with ⌃⌥⌘B. “Always hidden”: only with “Show All”."
+            "value": "Choose which apps stay visible. “Hidden”: shown with a click on Bar27, by hovering an empty area of the menu bar, or with the keyboard shortcut. “Always hidden”: only with “Show All”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez quelles apps restent visibles. « Masqué » : affiché d'un clic sur Bar27, au survol d'une zone vide de la barre ou avec ⌃⌥⌘B. « Toujours masqué » : seulement avec « Tout afficher »."
+            "value": "Choisissez les apps qui restent visibles. « Masqué » : affiché d'un clic sur Bar27, au survol d'une zone vide de la barre des menus ou avec le raccourci clavier. « Toujours masqué » : seulement avec « Tout afficher »."
+          }
+        }
+      }
+    },
+    "Clear search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer la recherche"
           }
         }
       }
@@ -569,6 +637,40 @@
         }
       }
     },
+    "Custom…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personnalisé…"
+          }
+        }
+      }
+    },
+    "Delay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délai"
+          }
+        }
+      }
+    },
     "Drag Bar27 into the list": {
       "extractionState": "manual",
       "localizations": {
@@ -616,6 +718,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accès complet au disque (recommandé)"
+          }
+        }
+      }
+    },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Général"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Started"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
           }
         }
       }
@@ -688,6 +824,23 @@
         }
       }
     },
+    "Hiding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiding"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquage"
+          }
+        }
+      }
+    },
     "Hiding method": {
       "extractionState": "manual",
       "localizations": {
@@ -735,6 +888,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Icônes"
+          }
+        }
+      }
+    },
+    "Last checked: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last checked: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière vérification : %@"
+          }
+        }
+      }
+    },
+    "License (GPLv3)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "License (GPLv3)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licence (GPLv3)"
           }
         }
       }
@@ -841,6 +1028,23 @@
         }
       }
     },
+    "Move to:": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer vers :"
+          }
+        }
+      }
+    },
     "Music": {
       "extractionState": "manual",
       "localizations": {
@@ -888,6 +1092,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jamais"
+          }
+        }
+      }
+    },
+    "Never checked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never checked"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais vérifié"
+          }
+        }
+      }
+    },
+    "No telemetry. The update check is the only network request Bar27 makes; it goes to GitHub.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No telemetry. The update check is the only network request Bar27 makes; it goes to GitHub."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune télémétrie. La recherche de mise à jour est la seule requête réseau de Bar27 ; elle va vers GitHub."
           }
         }
       }
@@ -994,6 +1232,23 @@
         }
       }
     },
+    "Project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet"
+          }
+        }
+      }
+    },
     "Quit Bar27": {
       "extractionState": "manual",
       "localizations": {
@@ -1028,6 +1283,74 @@
         }
       }
     },
+    "Release notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release notes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes de version"
+          }
+        }
+      }
+    },
+    "Report a problem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler un problème"
+          }
+        }
+      }
+    },
+    "Reveal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage"
+          }
+        }
+      }
+    },
+    "Search apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher une app"
+          }
+        }
+      }
+    },
     "Section": {
       "extractionState": "manual",
       "localizations": {
@@ -1041,6 +1364,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Section"
+          }
+        }
+      }
+    },
+    "Section for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section for %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section de %@"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages…"
           }
         }
       }
@@ -1113,6 +1470,23 @@
         }
       }
     },
+    "Source code on GitHub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source code on GitHub"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code source sur GitHub"
+          }
+        }
+      }
+    },
     "Spotlight": {
       "extractionState": "manual",
       "localizations": {
@@ -1126,6 +1500,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spotlight"
+          }
+        }
+      }
+    },
+    "Startup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrage"
           }
         }
       }
@@ -1147,19 +1538,36 @@
         }
       }
     },
-    "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center": {
+    "System item: turn on “Also hide Spotlight and system items” in General, or remove it in System Settings > Control Center": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center"
+            "value": "System item: turn on “Also hide Spotlight and system items” in General, or remove it in System Settings > Control Center"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Élément système : activez « Masquer aussi Spotlight… » ci-dessous, ou retirez-le dans Réglages > Centre de contrôle"
+            "value": "Élément système : activez « Masquer aussi Spotlight et les éléments système » dans Général, ou retirez-le dans Réglages Système > Centre de contrôle"
+          }
+        }
+      }
+    },
+    "Three sections": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three sections"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trois sections"
           }
         }
       }
@@ -1198,6 +1606,74 @@
         }
       }
     },
+    "Two permissions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two permissions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux autorisations"
+          }
+        }
+      }
+    },
+    "Update Available…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update Available…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour disponible…"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ (%@)"
+          }
+        }
+      }
+    },
     "Visible": {
       "extractionState": "manual",
       "localizations": {
@@ -1232,6 +1708,40 @@
         }
       }
     },
+    "Welcome to Bar27": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Bar27"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenue dans Bar27"
+          }
+        }
+      }
+    },
+    "What to know before you start.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What to know before you start."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'essentiel avant de commencer."
+          }
+        }
+      }
+    },
     "Wi‑Fi": {
       "extractionState": "manual",
       "localizations": {
@@ -1262,6 +1772,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "méthode de secours (clics système relayés : %lld)"
+          }
+        }
+      }
+    },
+    "macOS 27 hides icons per app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 27 hides icons per app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 27 masque les icônes par app"
           }
         }
       }

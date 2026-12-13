@@ -165,8 +165,8 @@ final class ConcealmentController {
         onStateChange?()
     }
 
-    func assign(_ bundleID: String, to section: Section) {
-        layout.assign(bundleID, to: section)
+    func assign(_ bundleIDs: some Sequence<String>, to section: Section) {
+        layout.assign(bundleIDs, to: section)
         if isDemo { return }
         do { try store.save(layout) } catch { lastError = String(localized: "Could not save the layout: \(error.localizedDescription)") }
         apply()

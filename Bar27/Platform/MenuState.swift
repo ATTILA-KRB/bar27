@@ -1,4 +1,5 @@
 import AppKit
+import Bar27Core
 
 /// Hints for automatic re-hiding (CGWindowList still describes windows on 27).
 enum MenuState {
@@ -16,9 +17,10 @@ enum MenuState {
         return windows.filter { ($0[kCGWindowLayer as String] as? Int) == menuLevel }.compactMap { $0[kCGWindowOwnerName as String] as? String }
     }
 
+    /// Pointer in the menu bar of the screen it is on (each screen has its own bar when displays
+    /// have separate Spaces).
     static var isPointerInMenuBar: Bool {
-        let point = NSEvent.mouseLocation
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) else { return false }
-        return point.y >= screen.visibleFrame.maxY
+        let screens = NSScreen.screens.map { MenuBarGeometry.Screen(frame: $0.frame, visibleFrame: $0.visibleFrame) }
+        return MenuBarGeometry.isInMenuBar(NSEvent.mouseLocation, screens: screens)
     }
 }

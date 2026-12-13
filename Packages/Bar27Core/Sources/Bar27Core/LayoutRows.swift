@@ -9,6 +9,16 @@ public struct LayoutRow: Equatable, Sendable, Identifiable {
     public let isRunning: Bool
     public let section: Section
     public var id: String { bundleID }
+    /// Sort key of the "Section" column: visible, hidden, always hidden.
+    public var sectionRank: Int { Section.allCases.firstIndex(of: section) ?? 0 }
+
+    public init(bundleID: String, name: String, itemCount: Int, isRunning: Bool, section: Section) {
+        self.bundleID = bundleID
+        self.name = name
+        self.itemCount = itemCount
+        self.isRunning = isRunning
+        self.section = section
+    }
 }
 
 public enum LayoutRows {
@@ -40,6 +50,17 @@ public enum LayoutRows {
         .sorted {
             let order = $0.name.localizedStandardCompare($1.name)
             return order == .orderedSame ? $0.bundleID < $1.bundleID : order == .orderedAscending
+        }
+    }
+
+    /// Rows whose name or bundle ID contains every word of `query`, ignoring case and accents.
+    /// An empty query keeps everything.
+    public static func filter(_ rows: [LayoutRow], query: String) -> [LayoutRow] {
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !words.isEmpty else { return rows }
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
+        return rows.filter { row in
+            words.allSatisfy { row.name.range(of: $0, options: options) != nil || row.bundleID.range(of: $0, options: options) != nil }
         }
     }
 }
