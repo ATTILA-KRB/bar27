@@ -4,6 +4,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
 ### Added
 - "Open Settings" for Full Disk Access now shows a small guide next to the System Settings window, with the Bar27 icon to drag into the list. It follows the window and closes on its own once access is granted.
 
