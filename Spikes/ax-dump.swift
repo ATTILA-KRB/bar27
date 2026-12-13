@@ -27,7 +27,7 @@ for app in NSWorkspace.shared.runningApplications {
         let id = attr(child, kAXIdentifierAttribute) as? String ?? "-"
         let title = (attr(child, kAXTitleAttribute) as? String) ?? (attr(child, kAXDescriptionAttribute) as? String) ?? "-"
         let f = frame(child) ?? .zero
-        rows.append((f.minX, String(format: "x=%7.1f w=%5.1f  %@  pid=%d  id=%@  « %@ »",
+        rows.append((f.minX, String(format: "x=%7.1f w=%5.1f  %@  pid=%d  id=%@  \"%@\"",
             f.minX, f.width, app.bundleIdentifier ?? "?", app.processIdentifier, id, title)))
     }
 }
