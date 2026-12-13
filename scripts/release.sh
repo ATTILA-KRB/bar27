@@ -39,6 +39,9 @@ if [ "$DRY" == "--dry-run" ]; then
     echo "Dry run: build/Bar27-$VERSION.dmg, build/Bar27-$VERSION.zip and build/appcast.xml are ready; nothing published."
     exit 0
 fi
+# The tag is pushed first: this is the path used for 0.4.0 and 0.5.0.
+git tag "v$VERSION" "$(git rev-parse HEAD)"
+git push -q origin "v$VERSION"
 gh release create "v$VERSION" "build/Bar27-$VERSION.dmg" "build/Bar27-$VERSION.zip" build/appcast.xml \
-    --target main --title "Bar27 $VERSION" --notes-file "$NOTES"
+    --verify-tag --title "Bar27 $VERSION" --notes-file "$NOTES"
 echo "Published: v$VERSION. Next: scripts/install.sh --no-build, the Homebrew cask and the website."
