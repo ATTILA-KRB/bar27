@@ -37,7 +37,7 @@ struct LayoutView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             permissions
-            Text("Choisissez quelles apps restent visibles. « Masqué » : affiché d'un clic sur Bar27, au survol d'une zone vide de la barre ou avec ⌃⌥⌘B. « Toujours masqué » : seulement avec « Tout afficher ».")
+            Text("Choose which apps stay visible. “Hidden”: shown with a click on Bar27, by hovering an empty area of the menu bar, or with ⌃⌥⌘B. “Always hidden”: only with “Show All”.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -58,8 +58,8 @@ struct LayoutView: View {
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        .confirmationDialog("Tout remettre en visible ?", isPresented: $confirmReset) {
-            Button("Tout remettre en visible", role: .destructive) { controller.resetLayout() }
+        .confirmationDialog("Make everything visible again?", isPresented: $confirmReset) {
+            Button("Make everything visible again", role: .destructive) { controller.resetLayout() }
         }
     }
 
@@ -70,16 +70,16 @@ struct LayoutView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if !accessibility {
                     permissionRow(
-                        title: "Accessibilité (obligatoire)",
-                        detail: "Pour lire les icônes de la barre et relayer les clics.",
-                        action: ("Autoriser…", { Permissions.requestAccessibility(); Permissions.openSettings(.accessibility) })
+                        title: "Accessibility (required)",
+                        detail: "To read the menu bar icons and relay clicks.",
+                        action: ("Allow…", { Permissions.requestAccessibility(); Permissions.openSettings(.accessibility) })
                     )
                 }
                 if !fullDiskAccess {
                     permissionRow(
-                        title: "Accès complet au disque (recommandé)",
-                        detail: "Pour masquer via l'interrupteur natif de macOS : l'icône de Bar27 et les clics sur l'horloge, le Wi‑Fi, la batterie restent normaux. Sans lui, méthode de secours. Ajoutez Bar27 dans la liste (« + » ou glisser-déposer) ; Bar27 bascule tout seul.",
-                        action: ("Ouvrir Réglages", { PermissionGuide.shared.show(.fullDiskAccess) { Permissions.fullDiskAccess } })
+                        title: "Full Disk Access (recommended)",
+                        detail: "To hide icons with macOS's native switch: the Bar27 icon and clicks on the clock, Wi‑Fi and battery stay normal. Without it, Bar27 uses the fallback method. Add Bar27 to the list (“+” or drag and drop); Bar27 switches automatically.",
+                        action: ("Open System Settings", { PermissionGuide.shared.show(.fullDiskAccess) { Permissions.fullDiskAccess } })
                     )
                 }
             }
@@ -106,8 +106,8 @@ struct LayoutView: View {
     /// y apparaît seulement après avoir créé son icône.
     private static func unconcealableHint(_ bundleID: String) -> String {
         bundleID.hasPrefix("com.apple.")
-            ? String(localized: "Élément système : activez « Masquer aussi Spotlight… » ci-dessous, ou retirez-le dans Réglages > Centre de contrôle")
-            : String(localized: "Pas encore suivie par macOS : réessai au prochain changement")
+            ? String(localized: "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center")
+            : String(localized: "Not tracked by macOS yet: will retry on the next change")
     }
 
     private var table: some View {
@@ -119,7 +119,7 @@ struct LayoutView: View {
                         .frame(width: 20, height: 20)
                     VStack(alignment: .leading) {
                         Text(row.name)
-                        Text(row.isRunning ? row.bundleID : String(localized: "\(row.bundleID) · non lancée"))
+                        Text(row.isRunning ? row.bundleID : String(localized: "\(row.bundleID) · not running"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         if controller.unconcealable.contains(row.bundleID) {
@@ -131,15 +131,15 @@ struct LayoutView: View {
                 }
                 .opacity(row.isRunning ? 1 : 0.6)
             }
-            TableColumn("Icônes") { row in Text(row.itemCount > 0 ? "\(row.itemCount)" : "–") }.width(50)
+            TableColumn("Icons") { row in Text(row.itemCount > 0 ? "\(row.itemCount)" : "–") }.width(50)
             TableColumn("Section") { row in
                 Picker("", selection: Binding(
                     get: { controller.layout.section(for: row.bundleID) },
                     set: { controller.assign(row.bundleID, to: $0) }
                 )) {
                     Text("Visible").tag(Section.visible)
-                    Text("Masqué").tag(Section.hidden)
-                    Text("Toujours masqué").tag(Section.alwaysHidden)
+                    Text("Hidden").tag(Section.hidden)
+                    Text("Always hidden").tag(Section.alwaysHidden)
                 }
                 .labelsHidden()
             }.width(170)
@@ -151,31 +151,31 @@ struct LayoutView: View {
     private var settings: some View {
         @Bindable var controller = controller
         return Form {
-            Toggle("Afficher au survol d'une zone vide de la barre", isOn: $controller.revealOnHover)
-            Picker("Re-masquer après", selection: $controller.autoRehideDelay) {
-                Text("Jamais").tag(0.0)
+            Toggle("Show when hovering an empty area of the menu bar", isOn: $controller.revealOnHover)
+            Picker("Hide again after", selection: $controller.autoRehideDelay) {
+                Text("Never").tag(0.0)
                 Text("5 s").tag(5.0)
                 Text("10 s").tag(10.0)
                 Text("30 s").tag(30.0)
             }
-            Picker("Méthode de masquage", selection: $controller.preferredBackend) {
-                Text("Automatique").tag(HidingBackend?.none)
-                Text("Interrupteur natif (accès complet au disque)").tag(HidingBackend?.some(.native))
-                Text("Méthode de secours").tag(HidingBackend?.some(.assessment))
+            Picker("Hiding method", selection: $controller.preferredBackend) {
+                Text("Automatic").tag(HidingBackend?.none)
+                Text("Native switch (Full Disk Access)").tag(HidingBackend?.some(.native))
+                Text("Fallback method").tag(HidingBackend?.some(.assessment))
             }
             if controller.backend == .native || DemoMode.snapshot {
                 Toggle(isOn: $controller.concealSystemItems) {
-                    Text("Masquer aussi Spotlight et les éléments système")
-                    Text("Hors de portée de l'interrupteur natif : méthode de secours pour eux seuls ; les clics sur l'horloge, le Wi‑Fi et la batterie sont alors relayés.")
+                    Text("Also hide Spotlight and system items")
+                    Text("Out of reach of the native switch: the fallback method is used for these only, and clicks on the clock, Wi‑Fi and battery are relayed.")
                 }
             }
-            Toggle("Ouvrir à la connexion", isOn: $launchAtLogin)
+            Toggle("Open at Login", isOn: $launchAtLogin)
                 .onChange(of: launchAtLogin) { _, enabled in
                     guard enabled != LoginItem.isEnabled else { return }
                     do { try LoginItem.set(enabled); loginError = nil } catch { loginError = error.localizedDescription; launchAtLogin = LoginItem.isEnabled }
                 }
             if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
-            LabeledContent("Raccourci", value: "⌃⌥⌘B")
+            LabeledContent("Shortcut", value: "⌃⌥⌘B")
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
@@ -186,9 +186,9 @@ struct LayoutView: View {
     // MARK: Diagnostic
 
     private func scanSummary(_ scan: ItemProvider.Scan) -> String {
-        let icons = String(localized: "\(scan.items.count) icônes")
-        var line = String(localized: "\(icons) · lecture \(Int(scan.duration * 1000)) ms")
-        if !scan.unresponsive.isEmpty { line += String(localized: " · lentes : \(scan.unresponsive.joined(separator: ", "))") }
+        let icons = String(localized: "\(scan.items.count) icons")
+        var line = String(localized: "\(icons) · read in \(Int(scan.duration * 1000)) ms")
+        if !scan.unresponsive.isEmpty { line += String(localized: " · slow: \(scan.unresponsive.joined(separator: ", "))") }
         return line
     }
 
@@ -196,16 +196,16 @@ struct LayoutView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 if controller.isDemo, DemoMode.snapshot {
-                    Text("\(DemoMode.items.count) icônes")
+                    Text("\(DemoMode.items.count) icons")
                 } else if controller.isDemo {
-                    Text("\(String(localized: "\(DemoMode.items.count) icônes")) · mode démo (données fictives)")
+                    Text("\(String(localized: "\(DemoMode.items.count) icons")) · demo mode (fictitious data)")
                 } else if let scan = controller.lastScan {
                     Text(verbatim: scanSummary(scan))
                 }
-                Text("Méthode : \(controller.backend == .native || DemoMode.snapshot ? String(localized: "interrupteur natif") : String(localized: "méthode de secours (clics système relayés : \(controller.bridgedClicks))"))")
-                Text("Masquées : \(concealedIDs.isEmpty ? String(localized: "aucune") : concealedIDs.map(AppInfo.displayName(for:)).joined(separator: ", "))")
+                Text("Method: \(controller.backend == .native || DemoMode.snapshot ? String(localized: "native switch") : String(localized: "fallback method (system clicks relayed: \(controller.bridgedClicks))"))")
+                Text("Hidden: \(concealedIDs.isEmpty ? String(localized: "none") : concealedIDs.map(AppInfo.displayName(for:)).joined(separator: ", "))")
                 if !controller.unconcealable.isEmpty {
-                    Text("Restent visibles (hors de portée de l'interrupteur natif) : \(controller.unconcealable.map(AppInfo.displayName(for:)).joined(separator: ", "))")
+                    Text("Still visible (out of reach of the native switch): \(controller.unconcealable.map(AppInfo.displayName(for:)).joined(separator: ", "))")
                         .foregroundStyle(.orange)
                 }
                 if let error = controller.lastError { Text(error).foregroundStyle(.red) }
@@ -213,9 +213,9 @@ struct LayoutView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             Spacer()
-            Button("Tout remettre en visible") { confirmReset = true }
+            Button("Make everything visible again") { confirmReset = true }
                 .disabled(controller.layout.sections.isEmpty)
-            Button("Actualiser") { Task { await controller.refreshItems() } }
+            Button("Refresh") { Task { await controller.refreshItems() } }
         }
     }
 }

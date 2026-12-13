@@ -42,7 +42,7 @@ import Testing
         running: Set(DemoMode.apps.map(\.bundleID)), selfBundleID: "self", displayName: { _ in nil }
     )
     #expect(rows.count == DemoMode.apps.count)
-    #expect(rows.first { $0.name == "Musique" }?.itemCount == 2)
+    #expect(rows.first { $0.name == "Music" }?.itemCount == 2)
     #expect(rows.first { $0.name == "Notes" }?.section == .alwaysHidden)
 }
 
@@ -50,6 +50,6 @@ import Testing
     // Défaut corrigé : le pied affichait « aucune » alors que des apps sont en « Masqué ».
     let ids = DemoMode.concealedBundleIDs(layout: DemoMode.layout)
     let names = ids.compactMap(DemoMode.name(for:))
-    #expect(Set(names) == ["Calendrier", "Musique", "Notes", "Météo"])
+    #expect(Set(names) == ["Calendar", "Music", "Notes", "Weather"])
     #expect(DemoMode.concealedBundleIDs(layout: Layout()).isEmpty)
 }

@@ -16,16 +16,16 @@ enum LoginItem {
         do {
             try set(!isEnabled && !needsApproval)
             guard needsApproval else { return }
-            alert.messageText = String(localized: "Autorisation requise")
-            alert.informativeText = String(localized: "Autorisez Bar27 dans Réglages Système > Général > Ouverture et extensions pour qu'il s'ouvre à la connexion.")
-            alert.addButton(withTitle: String(localized: "Ouvrir Réglages"))
-            alert.addButton(withTitle: String(localized: "Annuler"))
+            alert.messageText = String(localized: "Approval required")
+            alert.informativeText = String(localized: "Allow Bar27 in System Settings > General > Login Items & Extensions so it opens at login.")
+            alert.addButton(withTitle: String(localized: "Open System Settings"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             NSApp.activate()
             if alert.runModal() == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
         } catch {
             alert.alertStyle = .warning
-            alert.messageText = String(localized: "Ouverture à la connexion impossible")
-            alert.informativeText = String(localized: "Bar27 n'a pas pu modifier l'ouverture à la connexion : \(error.localizedDescription)")
+            alert.messageText = String(localized: "Can't open at login")
+            alert.informativeText = String(localized: "Bar27 couldn't change the open-at-login setting: \(error.localizedDescription)")
             NSApp.activate()
             alert.runModal()
         }

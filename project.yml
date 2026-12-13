@@ -4,7 +4,7 @@ options:
   deploymentTarget:
     macOS: "27.0"
   createIntermediateGroups: true
-  developmentLanguage: fr
+  developmentLanguage: en
 packages:
   Bar27Core:
     path: Packages/Bar27Core
@@ -41,7 +41,7 @@ targets:
         CFBundleShortVersionString: "0.2.1"
         CFBundleVersion: "3"
         LSUIElement: true
-        CFBundleLocalizations: [fr, en]
+        CFBundleLocalizations: [en, fr]
         LSMinimumSystemVersion: "27.0"
         NSHumanReadableCopyright: "© 2026 Rayan Kroubi — GPLv3"
     settings:

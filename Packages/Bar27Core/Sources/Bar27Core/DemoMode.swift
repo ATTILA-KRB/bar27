@@ -25,14 +25,14 @@ public enum DemoMode {
     public static let snapshot = isSnapshot(environment: ProcessInfo.processInfo.environment)
 
     public static let apps: [App] = [
-        App(bundleID: "com.apple.clock", name: "Horloge", symbol: "clock", section: .visible, itemCount: 1),
+        App(bundleID: "com.apple.clock", name: "Clock", symbol: "clock", section: .visible, itemCount: 1),
         App(bundleID: "com.apple.menuextra.wifi", name: "Wi‑Fi", symbol: "wifi", section: .visible, itemCount: 1),
-        App(bundleID: "com.apple.menuextra.battery", name: "Batterie", symbol: "battery.100", section: .visible, itemCount: 1),
+        App(bundleID: "com.apple.menuextra.battery", name: "Battery", symbol: "battery.100", section: .visible, itemCount: 1),
         App(bundleID: "com.apple.Spotlight", name: "Spotlight", symbol: "magnifyingglass", section: .visible, itemCount: 1),
-        App(bundleID: "com.apple.iCal", name: "Calendrier", symbol: "calendar", section: .hidden, itemCount: 1),
-        App(bundleID: "com.apple.Music", name: "Musique", symbol: "music.note", section: .hidden, itemCount: 2),
+        App(bundleID: "com.apple.iCal", name: "Calendar", symbol: "calendar", section: .hidden, itemCount: 1),
+        App(bundleID: "com.apple.Music", name: "Music", symbol: "music.note", section: .hidden, itemCount: 2),
         App(bundleID: "com.apple.Notes", name: "Notes", symbol: "note.text", section: .alwaysHidden, itemCount: 1),
-        App(bundleID: "com.apple.weather", name: "Météo", symbol: "cloud.sun", section: .alwaysHidden, itemCount: 1),
+        App(bundleID: "com.apple.weather", name: "Weather", symbol: "cloud.sun", section: .alwaysHidden, itemCount: 1),
     ]
 
     public static var layout: Layout {

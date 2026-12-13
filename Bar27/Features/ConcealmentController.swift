@@ -168,7 +168,7 @@ final class ConcealmentController {
     func assign(_ bundleID: String, to section: Section) {
         layout.assign(bundleID, to: section)
         if isDemo { return }
-        do { try store.save(layout) } catch { lastError = String(localized: "Sauvegarde du layout : \(error.localizedDescription)") }
+        do { try store.save(layout) } catch { lastError = String(localized: "Could not save the layout: \(error.localizedDescription)") }
         apply()
     }
 
@@ -265,7 +265,7 @@ final class ConcealmentController {
         let previous = token
         if let plan {
             guard AssessmentBackend.isAvailable else {
-                lastError = String(localized: "Masquage indisponible (MenuBarClientCore absent)")
+                lastError = String(localized: "Hiding unavailable (MenuBarClientCore missing)")
                 return false
             }
             do {
@@ -304,14 +304,14 @@ final class ConcealmentController {
     func resetLayout() {
         layout = isDemo ? DemoMode.layout : Layout()
         if isDemo { return }
-        do { try store.save(layout) } catch { lastError = String(localized: "Sauvegarde du layout : \(error.localizedDescription)") }
+        do { try store.save(layout) } catch { lastError = String(localized: "Could not save the layout: \(error.localizedDescription)") }
         apply()
     }
 
     func switchBackendIfNeeded() {
         let next = resolvedBackend()
         guard next != backend else { return }
-        logger.notice("Méthode : \(self.backend.rawValue, privacy: .public) → \(next.rawValue, privacy: .public)")
+        logger.notice("Method: \(self.backend.rawValue, privacy: .public) → \(next.rawValue, privacy: .public)")
         releaseEverything()
         backend = next
         apply()
