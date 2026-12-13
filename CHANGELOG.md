@@ -4,6 +4,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- A panel of the hidden apps: press <kbd>⌃⌥⌘F</kbd> (or "Find a Hidden App…" in the menu), type a few letters and press Return. Bar27 puts that one app back in the menu bar, opens its menu, and hides it again after the delay. The shortcut can be changed in the General tab.
+- Triggers, in the new Automation tab: show an app for as long as a condition holds (on battery power, battery below a level, plugged in, an external display is connected, another app is running), whatever its section.
+- Profiles: several layouts, switched by hand or by themselves when an external display is connected or removed.
+- `--native` also compares the switches with the preference file on disk.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added

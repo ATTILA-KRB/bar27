@@ -17,7 +17,14 @@ enum HidingBackend: String, CaseIterable {
 @Observable
 final class ConcealmentController {
     private(set) var state: RevealState = .collapsed
+    /// Layout of the active profile.
     private(set) var layout: Layout
+    /// Profiles and triggers, as saved.
+    private(set) var configuration: Configuration
+    /// Apps shown for a moment from the hidden apps panel, whatever their section.
+    private(set) var peeked: Set<String> = []
+    /// Apps that a trigger currently forces into view.
+    private(set) var triggered: Set<String> = []
     private(set) var lastScan: ItemProvider.Scan?
     private(set) var concealed: [String] = []
     /// Apps to hide, running, that the native switch cannot turn off (system items
@@ -66,7 +73,11 @@ final class ConcealmentController {
     @ObservationIgnored private var revealedAt = Date.distantPast
     @ObservationIgnored private var rehideTimer: Timer?
     @ObservationIgnored private var observers: [(NotificationCenter, NSObjectProtocol)] = []
-    @ObservationIgnored private let store: LayoutStore
+    @ObservationIgnored private let store: ConfigurationStore
+    @ObservationIgnored private var peekedAt = Date.distantPast
+    @ObservationIgnored private var peekTimer: Timer?
+    @ObservationIgnored private var environment = Environment()
+    @ObservationIgnored private lazy var environmentMonitor = EnvironmentMonitor { [weak self] in self?.environmentChanged($0) }
     @ObservationIgnored private let selfBundleID: String
     @ObservationIgnored private let logger = Logger(category: "ConcealmentController")
     @ObservationIgnored private var backendTimer: Timer?
@@ -91,11 +102,14 @@ final class ConcealmentController {
     /// Demo mode: fake data, nothing is read, hidden or saved.
     let isDemo: Bool
 
-    init(store: LayoutStore, selfBundleID: String, demo: Bool = false) {
+    init(store: ConfigurationStore, selfBundleID: String, demo: Bool = false) {
         self.store = store
         self.selfBundleID = selfBundleID
         self.isDemo = demo
-        self.layout = demo ? DemoMode.layout : store.load()
+        let defaultName = String(localized: "Default")
+        let configuration = demo ? DemoMode.configuration(defaultProfileName: defaultName, secondProfileName: String(localized: "Presentation")) : store.load(defaultProfileName: defaultName)
+        self.configuration = configuration
+        self.layout = configuration.activeProfile.layout
         self.preferredBackend = UserDefaults.standard.string(forKey: Keys.backend).flatMap(HidingBackend.init(rawValue:))
         // `double(forKey:)` also converts strings from the arguments domain (`-AutoRehideDelay 3`).
         self.revealOnHover = UserDefaults.standard.object(forKey: Keys.revealOnHover) == nil ? true : UserDefaults.standard.bool(forKey: Keys.revealOnHover)
@@ -127,6 +141,7 @@ final class ConcealmentController {
         backendTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.switchBackendIfNeeded() }
         }
+        environmentMonitor.start()
         apply()
         Task { await refreshItems() }
     }
@@ -135,7 +150,9 @@ final class ConcealmentController {
         for (center, token) in observers { center.removeObserver(token) }
         observers.removeAll()
         rehideTimer?.invalidate()
+        peekTimer?.invalidate()
         backendTimer?.invalidate()
+        environmentMonitor.stop()
         hoverRevealer.stop()
         clickBridge.stop()
         releaseEverything()
@@ -167,8 +184,103 @@ final class ConcealmentController {
 
     func assign(_ bundleIDs: some Sequence<String>, to section: Section) {
         layout.assign(bundleIDs, to: section)
+        persist()
+        apply()
+    }
+
+    /// Writes the current layout into the active profile and saves everything.
+    private func persist() {
+        configuration.activeProfile.layout = layout
         if isDemo { return }
-        do { try store.save(layout) } catch { lastError = String(localized: "Could not save the layout: \(error.localizedDescription)") }
+        do { try store.save(configuration) } catch { lastError = String(localized: "Could not save the layout: \(error.localizedDescription)") }
+    }
+
+    // MARK: Peek
+
+    /// Apps of the "Hidden" and "Always hidden" sections that are hidden right now.
+    var peekCandidates: [String] {
+        layout.sections.keys.filter { !exempt.contains($0) && Self.isConcealed(layout.section(for: $0), in: state) }
+    }
+
+    private var exempt: Set<String> { peeked.union(triggered) }
+
+    /// Shows one app for a moment without revealing the rest; it hides again like a reveal does.
+    func peek(_ bundleID: String) {
+        peeked.insert(bundleID)
+        peekedAt = Date()
+        logger.info("Peek: \(bundleID, privacy: .public)")
+        apply()
+        peekTimer?.invalidate()
+        peekTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.peekTick() }
+        }
+    }
+
+    private func peekTick() {
+        // "Never" hides a reveal only on demand; a peek has no icon to click, so it always ends.
+        let delay = autoRehideDelay > 0 ? autoRehideDelay : 10
+        guard Date().timeIntervalSince(peekedAt) >= delay, !MenuState.isMenuOpen, !MenuState.isPointerInMenuBar else { return }
+        peekTimer?.invalidate()
+        peeked = []
+        apply()
+    }
+
+    // MARK: Profiles and triggers
+
+    func activateProfile(_ id: UUID) {
+        guard id != configuration.activeProfileID, configuration.activate(id) else { return }
+        layout = configuration.activeProfile.layout
+        logger.notice("Profile: \(self.configuration.activeProfile.name, privacy: .public)")
+        persist()
+        apply()
+        onStateChange?()
+    }
+
+    func addProfile(named name: String) {
+        let profile = configuration.addProfile(named: name)
+        activateProfile(profile.id)
+    }
+
+    func removeProfile(_ id: UUID) {
+        guard configuration.removeProfile(id) else { return }
+        layout = configuration.activeProfile.layout
+        persist()
+        apply()
+    }
+
+    func updateProfile(_ id: UUID, _ change: (inout Profile) -> Void) {
+        configuration.updateProfile(id, change)
+        persist()
+        applyAutomaticProfile()
+    }
+
+    var triggers: [Trigger] {
+        get { configuration.triggers }
+        set {
+            guard newValue != configuration.triggers else { return }
+            configuration.triggers = newValue
+            persist()
+            refreshTriggers()
+        }
+    }
+
+    private func environmentChanged(_ new: Environment) {
+        let displaysChanged = new.externalDisplay != environment.externalDisplay
+        environment = new
+        // Only a change of displays switches profile: a profile picked by hand stays until then.
+        if displaysChanged { applyAutomaticProfile() }
+        refreshTriggers()
+    }
+
+    private func applyAutomaticProfile() {
+        if let id = configuration.automaticProfileID(in: environment) { activateProfile(id) }
+    }
+
+    private func refreshTriggers() {
+        let shown = Triggers.shownBundleIDs(configuration.triggers, in: environment)
+        guard shown != triggered else { return }
+        triggered = shown
+        logger.info("Triggers show: \(shown.sorted().joined(separator: " "), privacy: .public)")
         apply()
     }
 
@@ -207,7 +319,7 @@ final class ConcealmentController {
         case .native:
             do {
                 // In native mode the switch is persistent: also turn off apps that are not running.
-                let wanted = Set(layout.sections.filter { Self.isConcealed($0.value, in: state) }.keys)
+                let wanted = Set(layout.exempting(exempt).sections.filter { Self.isConcealed($0.value, in: state) }.keys)
                     .subtracting([selfBundleID, menuBarAgentBundleID])
                 let untracked = try NativeAllowListBackend.apply(concealed: wanted)
                 lastError = nil
@@ -251,7 +363,7 @@ final class ConcealmentController {
 
     /// Fallback method only: the assertion carries the whole layout.
     private func applyFullAssertion(running: Set<String>) async {
-        let plan = ConcealmentPlanner.plan(layout: layout, state: state, runningBundleIDs: running, selfBundleID: selfBundleID)
+        let plan = ConcealmentPlanner.plan(layout: layout.exempting(exempt), state: state, runningBundleIDs: running, selfBundleID: selfBundleID)
         guard await applyAssertion(plan) else { return }
         lastError = nil
         concealed = plan?.concealedBundleIDs ?? []
@@ -303,8 +415,7 @@ final class ConcealmentController {
     /// Puts everything back to "visible".
     func resetLayout() {
         layout = isDemo ? DemoMode.layout : Layout()
-        if isDemo { return }
-        do { try store.save(layout) } catch { lastError = String(localized: "Could not save the layout: \(error.localizedDescription)") }
+        persist()
         apply()
     }
 

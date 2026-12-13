@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var updater: Updater!
     private let settings = SettingsModel()
     private var settingsWindow: NSWindow?
+    private var finder: FinderPanel?
 
     static func main() {
         let app = NSApplication.shared
@@ -24,15 +25,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if HeadlessCommands.run(arguments: CommandLine.arguments, selfBundleID: bundleID) { return }
 
         // `-LayoutPath <file>`: test layout (scripts/verify-*.sh), without touching the real one.
-        let store = UserDefaults.standard.string(forKey: "LayoutPath").map { LayoutStore(url: URL(fileURLWithPath: $0)) }
-            ?? .applicationSupport(bundleID: bundleID)
+        // The file is read as the layout of versions up to 0.4; what Bar27 saves goes to a throwaway file.
+        let store = UserDefaults.standard.string(forKey: "LayoutPath").map {
+            ConfigurationStore(
+                url: FileManager.default.temporaryDirectory.appending(path: "bar27-test-\(UUID().uuidString).json"),
+                legacy: LayoutStore(url: URL(fileURLWithPath: $0))
+            )
+        } ?? .applicationSupport(bundleID: bundleID)
         let demo = DemoMode.isEnabled(arguments: CommandLine.arguments, environment: ProcessInfo.processInfo.environment)
         controller = ConcealmentController(store: store, selfBundleID: bundleID, demo: demo)
         // Demo mode never reaches the network.
         updater = Updater(enabled: !demo)
-        statusItem = StatusItemController(controller: controller, updater: updater) { [weak self] tab in self?.showSettings(tab) } quit: { [weak self] in self?.quit() }
+        statusItem = StatusItemController(controller: controller, updater: updater) { [weak self] tab in self?.showSettings(tab) } find: { [weak self] in self?.finder?.toggle() } quit: { [weak self] in self?.quit() }
         controller.onStateChange = { [weak self] in self?.statusItem?.updateIcon() }
-        Shortcut.install { [weak self] in self?.controller.toggle() }
+        finder = FinderPanel(controller: controller)
+        Shortcut.install(toggle: { [weak self] in self?.controller.toggle() }, find: { [weak self] in self?.finder?.toggle() })
         if !demo, !Permissions.accessibility { Permissions.requestAccessibility() }
         installTerminationSignals()
         controller.start()
@@ -43,9 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 defaults.set(true, forKey: "Onboarded")
                 settings.showWelcome = true
             }
-            // `-OpenTab general|about` and `-ShowWelcome YES`: screenshots and tests.
+            // `-OpenTab general|automation|about` and `-ShowWelcome YES`: screenshots and tests.
             if defaults.bool(forKey: "ShowWelcome") { settings.showWelcome = true }
             showSettings(SettingsModel.Tab(argument: defaults.string(forKey: "OpenTab")))
+            if defaults.bool(forKey: "OpenFinder") { finder?.toggle() }
         }
     }
 

@@ -60,6 +60,25 @@ enum ItemProvider {
         return AXUIElementPerformAction(target.element, kAXPressAction as CFString) == .success
     }
 
+    /// AXPress on the first icon of an app, to open its menu once it is back in the menu bar.
+    /// `false` if the app has no icon yet (not redrawn, not running) or refuses the action.
+    static func pressFirstItem(of bundleID: String) async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                let pressed = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains { app in
+                    let element = AXUIElementCreateApplication(app.processIdentifier)
+                    AXUIElementSetMessagingTimeout(element, messagingTimeout)
+                    guard let bar: AXUIElement = attribute(element, "AXExtrasMenuBar"),
+                          let first = (attribute(bar, kAXChildrenAttribute) as [AXUIElement]?)?.first,
+                          let frame = frame(of: first), !frame.isEmpty
+                    else { return false }
+                    return AXUIElementPerformAction(first, kAXPressAction as CFString) == .success
+                }
+                continuation.resume(returning: pressed)
+            }
+        }
+    }
+
     private static func systemElements() -> [(identifier: String?, frame: CGRect, element: AXUIElement)] {
         guard let agent = NSRunningApplication.runningApplications(withBundleIdentifier: menuBarAgentBundleID).first else { return [] }
         let element = AXUIElementCreateApplication(agent.processIdentifier)

@@ -34,6 +34,7 @@ struct GeneralPane: View {
             Section("Reveal") {
                 Toggle("Show when hovering an empty area of the menu bar", isOn: $controller.revealOnHover)
                 KeyboardShortcuts.Recorder("Shortcut", name: .toggle)
+                KeyboardShortcuts.Recorder("Find a hidden app", name: .find)
                 Picker("Hide again after", selection: delaySelection) {
                     Text("Never").tag(0.0)
                     ForEach(Self.presets, id: \.self) { Text("\(Int($0)) s").tag($0) }

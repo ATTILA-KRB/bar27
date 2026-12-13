@@ -30,6 +30,9 @@ system's own ordering.
 - **Three sections per app**: *Visible*, *Hidden* or *Always hidden*, with search, sorting and bulk moves.
 - **Reveal on demand**: click the icon, hover an empty area of the menu bar, or press a shortcut you choose (<kbd>⌃⌥⌘B</kbd> by default).
 - **Auto re-hide** after the delay you set.
+- **Find a hidden app from the keyboard**: <kbd>⌃⌥⌘F</kbd>, a few letters, Return. That one app comes back and its menu opens.
+- **Triggers**: show an app while a condition holds (on battery, battery low, plugged in, external display, another app running).
+- **Profiles**: several layouts, switched by hand or when an external display comes and goes.
 - **Native hiding first**: uses the system's own per-app switch when Full Disk Access is granted, and falls back to the "assessment mode" assertion otherwise.
 - **Automatic updates**, signed and notarized.
 - **English and French**, following the system language.
@@ -64,6 +67,8 @@ Bar27 keeps itself up to date: it checks the latest release once a day and offer
 4. Lost the icon? Double-click Bar27 in `/Applications`; the window reopens.
 
 ![The General tab: shortcut, hover, delay, hiding method, Open at Login](docs/screenshots/general.png)
+
+![The Automation tab: profiles and triggers](docs/screenshots/automation.png)
 
 ## FAQ
 

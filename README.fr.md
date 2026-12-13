@@ -15,6 +15,9 @@ macOS 27 masque **par application** et range lui-même les icônes ; Bar27 ne r�
 - **Trois sections par app** : Visible, Masqué ou Toujours masqué, avec recherche, tri et déplacement groupé.
 - **Affichage à la demande** : clic sur l'icône, survol d'une zone vide de la barre des menus, ou raccourci de votre choix (<kbd>⌃⌥⌘B</kbd> par défaut).
 - **Re-masquage automatique** après le délai choisi.
+- **Trouver une app masquée au clavier** : <kbd>⌃⌥⌘F</kbd>, quelques lettres, Retour. Cette app seule revient et son menu s'ouvre.
+- **Déclencheurs** : afficher une app tant qu'une condition est vraie (sur batterie, batterie faible, sur secteur, écran externe, autre app ouverte).
+- **Profils** : plusieurs organisations, changées à la main ou quand un écran externe est branché ou retiré.
 - **Masquage natif d'abord** : l'interrupteur par app de macOS quand l'accès complet au disque est accordé, sinon la méthode de secours.
 - **Mises à jour automatiques**, signées et notarisées.
 - **Français et anglais**, selon la langue du système.

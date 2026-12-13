@@ -34,6 +34,15 @@ enum NativeAllowListBackend {
 
     static var isAvailable: Bool { (try? read()) != nil }
 
+    /// Switches as stored in the file, read without cfprefsd. `nil` if unreadable. Diagnostic only (`--native`).
+    static func fileStates() -> [String: Bool]? {
+        guard let data = try? Data(contentsOf: plistURL),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let value = plist[key as String] as? Data, let array = TrackedApplications.decode(value)
+        else { return nil }
+        return TrackedApplications.allowedStates(in: array)
+    }
+
     static var plistURL: URL {
         URL(fileURLWithPath: NSHomeDirectory() + "/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/group.com.apple.controlcenter.plist")
     }

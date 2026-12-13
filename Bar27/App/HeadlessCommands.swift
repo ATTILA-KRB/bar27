@@ -25,6 +25,13 @@ enum HeadlessCommands {
                 }
                 for (id, allowed) in try NativeAllowListBackend.states().sorted(by: { $0.key < $1.key }) { text += "\(id) \(allowed)\n" }
                 text += "recorded=\(NativeAllowListBackend.recorded.sorted())\n"
+                // The file, read without cfprefsd: a difference means the writes did not reach the disk.
+                if let file = NativeAllowListBackend.fileStates() {
+                    let stale = try NativeAllowListBackend.states().filter { file[$0.key] != $0.value }.keys.sorted()
+                    text += "file=\(stale.isEmpty ? "in sync" : "differs for \(stale)")\n"
+                } else {
+                    text += "file=unreadable\n"
+                }
             } catch {
                 text += "ERROR \(error)\n"
                 // Diagnostic: direct file read (is FDA effective? key present?).
