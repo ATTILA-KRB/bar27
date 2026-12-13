@@ -45,6 +45,15 @@ struct AppsPane: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if controller.configuration.profiles.count > 1 {
+                Picker("Profile", selection: Binding(
+                    get: { controller.configuration.activeProfileID },
+                    set: { controller.activateProfile($0) }
+                )) {
+                    ForEach(controller.configuration.profiles) { Text($0.name).tag($0.id) }
+                }
+                .fixedSize()
+            }
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField("Search apps", text: $query)

@@ -4,16 +4,24 @@ import OSLog
 extension KeyboardShortcuts.Name {
     /// Reveals or hides the "Hidden" section. Default: ⌃⌥⌘B; the user changes it in Settings > General.
     static let toggle = Self("toggle", initial: .init(.b, modifiers: [.control, .option, .command]))
+    /// Opens the hidden apps panel. Default: ⌃⌥⌘F (a key name such as "Space" does not fit the recorder).
+    static let find = Self("find", initial: .init(.f, modifiers: [.control, .option, .command]))
 }
 
-/// Global shortcut (Carbon hot key under the hood: no permission required).
+/// Global shortcuts (Carbon hot keys under the hood: no permission required).
 @MainActor
 enum Shortcut {
-    static func install(action: @escaping @MainActor () -> Void) {
+    static func install(toggle: @escaping @MainActor () -> Void, find: @escaping @MainActor () -> Void) {
         KeyboardShortcuts.onKeyDown(for: .toggle) {
             MainActor.assumeIsolated {
                 Logger(category: "HotKey").info("Shortcut pressed")
-                action()
+                toggle()
+            }
+        }
+        KeyboardShortcuts.onKeyDown(for: .find) {
+            MainActor.assumeIsolated {
+                Logger(category: "HotKey").info("Find shortcut pressed")
+                find()
             }
         }
     }

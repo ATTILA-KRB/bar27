@@ -24,6 +24,18 @@ public enum DemoMode {
 
     public static let snapshot = isSnapshot(environment: ProcessInfo.processInfo.environment)
 
+    /// Two profiles and two triggers, so that the Automation tab has something to show.
+    public static func configuration(defaultProfileName: String, secondProfileName: String = "Presentation") -> Configuration {
+        var configuration = Configuration(profile: Profile(name: defaultProfileName, layout: layout))
+        let second = configuration.addProfile(named: secondProfileName)
+        configuration.updateProfile(second.id) { $0.activation = .externalDisplay }
+        configuration.triggers = [
+            Trigger(bundleID: "com.apple.Music", kind: .appRunning, watchedBundleID: "com.apple.iCal"),
+            Trigger(bundleID: "com.apple.weather", kind: .batteryBelow, threshold: 20),
+        ]
+        return configuration
+    }
+
     public static let apps: [App] = [
         App(bundleID: "com.apple.clock", name: "Clock", symbol: "clock", section: .visible, itemCount: 1),
         App(bundleID: "com.apple.menuextra.wifi", name: "Wi‑Fi", symbol: "wifi", section: .visible, itemCount: 1),

@@ -20,6 +20,15 @@ public struct Layout: Codable, Equatable, Sendable {
     public mutating func assign(_ bundleIDs: some Sequence<String>, to section: Section) {
         for bundleID in bundleIDs { assign(bundleID, to: section) }
     }
+
+    /// The same layout with these apps visible: a peek or a trigger shows them without
+    /// changing what is saved.
+    public func exempting(_ bundleIDs: Set<String>) -> Layout {
+        guard !bundleIDs.isEmpty else { return self }
+        var copy = self
+        copy.sections = sections.filter { !bundleIDs.contains($0.key) }
+        return copy
+    }
 }
 
 /// Atomic read/write of the layout as JSON.

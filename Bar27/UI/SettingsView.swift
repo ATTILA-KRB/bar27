@@ -8,7 +8,7 @@ import SwiftUI
 @Observable
 final class SettingsModel {
     enum Tab: String, Hashable {
-        case apps, general, about
+        case apps, general, automation, about
 
         /// Tab named by a launch argument; the app list when absent or unknown.
         init(argument: String?) { self = argument.flatMap(Tab.init(rawValue:)) ?? .apps }
@@ -40,6 +40,9 @@ struct SettingsView: View {
             }
             Tab("General", systemImage: "gearshape", value: SettingsModel.Tab.general) {
                 GeneralPane(controller: controller)
+            }
+            Tab("Automation", systemImage: "bolt", value: SettingsModel.Tab.automation) {
+                AutomationPane(controller: controller)
             }
             Tab("About", systemImage: "info.circle", value: SettingsModel.Tab.about) {
                 AboutPane(updater: updater)
