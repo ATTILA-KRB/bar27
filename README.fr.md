@@ -7,28 +7,88 @@
 Gestionnaire de barre des menus pour **macOS 27**, open source (GPLv3) : il masque les icônes
 dont vous n'avez pas besoin et les réaffiche d'un clic.
 
-- Clic sur l'icône Bar27 : masquer / afficher les apps rangées dans « Masqué ».
-- Clic droit : menu (Tout afficher, Organiser la barre…, Quitter).
-- « Organiser la barre » : choisir pour chaque app Visible, Masqué ou Toujours masqué.
-- Interface en français et en anglais, selon la langue du système.
+macOS 27 masque **par application** et range lui-même les icônes ; Bar27 ne réordonne pas. Il choisit, app par app, ce qui reste visible.
 
-![Fenêtre « Organiser la barre des menus », avec des données de démonstration](docs/screenshots/arrange-window-fr.png)
+## Fonctions
 
-macOS 27 masque **par application** et range lui-même les icônes ; Bar27 ne réordonne pas.
+- **Bascule en un clic** : un clic sur l'icône Bar27 masque ou affiche les apps rangées dans « Masqué ».
+- **Trois sections par app** : Visible, Masqué ou Toujours masqué, avec recherche, tri et déplacement groupé.
+- **Affichage à la demande** : clic sur l'icône, survol d'une zone vide de la barre des menus, ou raccourci de votre choix (<kbd>⌃⌥⌘B</kbd> par défaut).
+- **Re-masquage automatique** après le délai choisi.
+- **Masquage natif d'abord** : l'interrupteur par app de macOS quand l'accès complet au disque est accordé, sinon la méthode de secours.
+- **Mises à jour automatiques**, signées et notarisées.
+- **Français et anglais**, selon la langue du système.
+- Open source, sans télémétrie. La recherche de mise à jour est la seule requête réseau.
+
+![L'onglet Apps de la fenêtre Bar27, avec des données de démonstration](docs/screenshots/arrange-window-fr.png)
+
+## Installation
+
+Nécessite **macOS 27**.
+
+**Téléchargement** : récupérez `Bar27-x.y.z.dmg` dans la [dernière version](https://github.com/ATTILA-KRB/bar27/releases/latest), ouvrez-le et glissez Bar27 dans Applications. L'app est signée Developer ID et notarisée par Apple.
+
+**Homebrew** :
+
+```sh
+brew install --cask attila-krb/tap/bar27
+```
+
+Ouvrez ensuite Bar27. Un écran d'accueil demande deux autorisations :
+
+- **Accessibilité** (obligatoire), pour lire les icônes de la barre des menus et relayer les clics.
+- **Accès complet au disque** (recommandé), pour utiliser l'interrupteur natif de macOS. Sans lui, Bar27 emploie la méthode de secours.
+
+Bar27 se met à jour seul : il consulte la dernière version une fois par jour et propose de l'installer. Cela se désactive dans l'onglet À propos.
+
+## Utilisation
+
+1. Au premier lancement, la fenêtre Bar27 s'ouvre sur l'onglet **Apps**. Rangez chaque app en Visible, Masqué ou Toujours masqué.
+2. Cliquez sur l'icône Bar27 pour afficher ou masquer la section Masqué. Clic droit pour le menu : Tout afficher, Organiser la barre…, Réglages…, Rechercher les mises à jour…
+3. L'onglet **Général** regroupe le raccourci, le survol, le délai de re-masquage et l'ouverture à la connexion.
+4. Icône introuvable ? Double-cliquez Bar27 dans `/Applications` : la fenêtre se rouvre.
+
+## Questions fréquentes
+
+**Bar27 réordonne-t-il mes icônes ?**
+Non. macOS 27 gère l'ordre lui-même ; Bar27 choisit seulement ce qui est masqué.
+
+**Pourquoi demander l'accès complet au disque ?**
+macOS range son interrupteur par app dans un fichier de préférences protégé. Avec l'accès complet au disque, Bar27 actionne cet interrupteur, comme le ferait Réglages Système. Il ne lit ni n'écrit rien d'autre avec cette autorisation.
+
+**Peut-on masquer Spotlight et les éléments système ?**
+Oui, avec l'option de l'onglet Général. L'interrupteur natif ne les connaît pas : la méthode de secours sert pour eux seuls.
+
+**Et sur macOS 26 ou antérieur ?**
+Non, Bar27 vise macOS 27 et son modèle par app.
+
+**Bar27 envoie-t-il des données ?**
+Seulement la recherche de mise à jour, une requête vers GitHub. Ni télémétrie ni compte.
+
+**Comment signaler un bug ?**
+Menu Bar27 > À propos de Bar27 > Signaler un problème, ou [ouvrez un ticket](https://github.com/ATTILA-KRB/bar27/issues/new/choose) (en anglais de préférence).
+
+## Compiler depuis les sources
+
+```sh
+brew install xcodegen
+git clone https://github.com/ATTILA-KRB/bar27.git
+cd bar27
+scripts/install.sh   # build Release signé Developer ID, copié dans /Applications
+```
+
+Prérequis : Xcode (SDK macOS 27), [XcodeGen](https://github.com/yonaskolb/XcodeGen) et un certificat **Developer ID** : l'agent système qui gère la barre des menus n'honore l'assertion de secours que pour une app signée Developer ID.
 
 ## Développement
 
 ```sh
-scripts/test.sh                 # tests du cœur + build signé + inventaire AX
+scripts/test.sh                 # tests du cœur + build signé + inventaire d'accessibilité
 scripts/build.sh                # build/Bar27.app (Debug, signée Developer ID)
 scripts/verify-conceal.sh <id>  # masque une app 3 s, captures dans build/verify/
-swift scripts/make-icon.swift   # régénère l'icône (AppIcon.appiconset + docs/logo.png)
+scripts/release.sh              # tests, notarisation, appcast Sparkle, release GitHub
 ```
 
-Prérequis : Xcode (SDK macOS 27), XcodeGen, certificat Developer ID (l'assertion de
-MenuBarAgent n'est honorée que pour une app signée Developer ID).
-
-Plan : `docs/PLAN.md` · Mesures : `docs/SPIKES.md`.
+Plan : [`docs/PLAN.md`](docs/PLAN.md) · Mesures : [`docs/SPIKES.md`](docs/SPIKES.md). Le dépôt, le code et les tickets sont en anglais.
 
 ## Crédits
 
@@ -36,17 +96,6 @@ Le masquage par assertion « assessment mode » est adapté d'[Ice](https://gith
 (PR #995), de [Barometer](https://github.com/mackid1993/Barometer) et de
 [Thaw](https://github.com/thaw-app/Thaw), tous sous GPLv3.
 
-## Installation locale
+## Licence
 
-`scripts/install.sh` : build Release signé Developer ID, arrêt propre de l'instance en cours, copie dans `/Applications`, lancement. Accorder ensuite l'accès complet au disque à `/Applications/Bar27.app` (sinon repli sur l'assertion).
-
-## Notarisation et déploiement
-
-`scripts/notarize.sh` : build Release (horodatage sécurisé, sans get-task-allow), notarisation par la clé API App Store Connect (`ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, dans l'environnement ou `scripts/notarize.local.env`, ignoré par git), agrafage, contrôle Gatekeeper. `scripts/deploy-local.sh` : notarise puis installe dans `/Applications`.
-
-## Utilisation
-
-- Premier lancement : la fenêtre « Organiser la barre » s'ouvre. Rangez chaque app en Visible, Masqué ou Toujours masqué.
-- Révéler : clic sur l'icône Bar27, survol d'une zone vide de la barre, ou ⌃⌥⌘B. Re-masquage automatique réglable.
-- Icône introuvable : double-cliquez Bar27 dans /Applications, la fenêtre se rouvre.
-- Accès complet au disque recommandé : masquage par l'interrupteur natif de macOS ; sinon méthode de secours.
+[GPLv3](LICENSE)

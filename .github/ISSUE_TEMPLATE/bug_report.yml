@@ -2,34 +2,45 @@ name: Bug report
 description: Something does not work as expected
 labels: [bug]
 body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Bar27 version
+      description: Bar27 menu > About Bar27.
+      placeholder: "0.4.0 (5)"
+    validations:
+      required: true
   - type: input
     id: macos
     attributes:
-      label: macOS version (including build)
-      placeholder: "27.0 (25A...)"
-    validations: {required: true}
-  - type: input
-    id: bar27
-    attributes:
-      label: Bar27 version or commit
-    validations: {required: true}
+      label: macOS version
+      placeholder: "27.0.1"
+    validations:
+      required: true
   - type: dropdown
-    id: fda
+    id: method
     attributes:
-      label: Full Disk Access granted to Bar27?
-      options: ["Yes", "No", "Not sure"]
-    validations: {required: true}
+      label: Hiding method
+      description: Shown at the bottom of the Apps tab ("Method").
+      options:
+        - Native switch
+        - Fallback method
+        - I don't know
+    validations:
+      required: true
   - type: textarea
-    id: steps
+    id: logs
     attributes:
-      label: Steps to reproduce
-    validations: {required: true}
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected vs actual behaviour
-    validations: {required: true}
-  - type: textarea
-    id: extra
-    attributes:
-      label: Screenshots, affected app bundle IDs, logs
+      label: Logs
+      description: |
+        Reproduce the problem, then run this in Terminal and paste the output:
+        `log show --last 2m --info --debug --predicate 'subsystem BEGINSWITH "com.attila-krb.Bar27"' --style compact`
+        The log contains the bundle identifiers of your menu bar apps; remove any you prefer not to share.
+      render: text

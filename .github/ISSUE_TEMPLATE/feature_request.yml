@@ -5,14 +5,11 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: What problem would this solve?
-    validations: {required: true}
+      label: What are you trying to do?
+      description: The situation, before the solution.
+    validations:
+      required: true
   - type: textarea
-    id: solution
+    id: idea
     attributes:
-      label: Proposed solution
-    validations: {required: true}
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
+      label: What would help?

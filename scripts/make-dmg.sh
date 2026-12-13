@@ -20,9 +20,10 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 ditto "$APP" "$STAGE/Bar27.app"
 rm -f "$DMG"
-create-dmg --volname "Bar27" --window-pos 200 120 --window-size 600 360 --icon-size 112 \
+# create-dmg lays the window out through Finder (AppleScript): the first run asks for the Automation permission.
+create-dmg --volname "Bar27" --background scripts/assets/dmg-background.png --window-pos 200 120 --window-size 600 360 --icon-size 112 \
   --icon "Bar27.app" 160 170 --hide-extension "Bar27.app" --app-drop-link 440 170 \
-  --no-internet-enable --skip-jenkins "$DMG" "$STAGE"
+  --no-internet-enable "$DMG" "$STAGE"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 codesign --verify --verbose=2 "$DMG"
 xcrun notarytool submit "$DMG" --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
