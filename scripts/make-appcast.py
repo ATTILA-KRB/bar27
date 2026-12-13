@@ -5,12 +5,16 @@ Usage: scripts/make-appcast.py   (after scripts/notarize.sh: needs build/Bar27.a
 
 The feed has a single item, the current version: the app reads it from
 releases/latest/download/appcast.xml (SUFeedURL), so it always points at the newest release.
-The zip is signed with the EdDSA key stored in the login keychain under the account "bar27"
-(SUPublicEDKey in project.yml is its public half). The release notes are the changelog section.
+The zip is signed with the EdDSA key whose public half is SUPublicEDKey in project.yml. The private
+key is read from the file named by BAR27_SPARKLE_KEY (default: ~/.config/bar27/sparkle_ed25519.key,
+exported once with `generate_keys --account bar27 -x <file>`), so the script never waits on a
+keychain prompt; without that file it falls back to the keychain account "bar27".
+The release notes are the changelog section.
 """
 import datetime
 import email.utils
 import html
+import os
 import pathlib
 import plistlib
 import re
@@ -67,7 +71,9 @@ def sign(path):
     tools = sorted(root.glob("build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"))
     if not tools:
         sys.exit("ERROR: sign_update not found, run scripts/build.sh first")
-    result = subprocess.run([str(tools[0]), "--account", "bar27", str(path)], capture_output=True, text=True)
+    key = pathlib.Path(os.environ.get("BAR27_SPARKLE_KEY", "~/.config/bar27/sparkle_ed25519.key")).expanduser()
+    source = ["--ed-key-file", str(key)] if key.exists() else ["--account", "bar27"]
+    result = subprocess.run([str(tools[0]), *source, str(path)], capture_output=True, text=True)
     if result.returncode != 0:
         sys.exit(f"ERROR: sign_update failed: {result.stderr.strip()}")
     return result.stdout.strip()  # sparkle:edSignature="…" length="…"
