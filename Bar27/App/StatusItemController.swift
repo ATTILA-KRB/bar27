@@ -8,11 +8,13 @@ final class StatusItemController: NSObject {
     private let controller: ConcealmentController
     private let updater: Updater
     private let openSettings: (SettingsModel.Tab) -> Void
+    private let quitApp: () -> Void
 
-    init(controller: ConcealmentController, updater: Updater, openSettings: @escaping (SettingsModel.Tab) -> Void) {
+    init(controller: ConcealmentController, updater: Updater, openSettings: @escaping (SettingsModel.Tab) -> Void, quit: @escaping () -> Void) {
         self.controller = controller
         self.updater = updater
         self.openSettings = openSettings
+        self.quitApp = quit
         super.init()
         statusItem.autosaveName = "Bar27.Main"
         if let button = statusItem.button {
@@ -63,7 +65,7 @@ final class StatusItemController: NSObject {
         }
         menu.addItem(withTitle: String(localized: "About Bar27"), action: #selector(about), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: String(localized: "Quit Bar27"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Bar27"), action: #selector(quit), keyEquivalent: "q").target = self
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
@@ -71,6 +73,7 @@ final class StatusItemController: NSObject {
 
     @objc private func toggleFromMenu() { controller.toggle(); updateIcon() }
     @objc private func revealAll() { controller.set(.revealedAll); updateIcon() }
+    @objc private func quit() { quitApp() }
     @objc private func arrange() { openSettings(.apps) }
     @objc private func settings() { openSettings(.general) }
     @objc private func about() { openSettings(.about) }
