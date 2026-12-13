@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller = ConcealmentController(store: store, selfBundleID: bundleID, demo: demo)
         // Demo mode never reaches the network.
         updater = Updater(enabled: !demo)
-        statusItem = StatusItemController(controller: controller, updater: updater) { [weak self] tab in self?.showSettings(tab) }
+        statusItem = StatusItemController(controller: controller, updater: updater) { [weak self] tab in self?.showSettings(tab) } quit: { [weak self] in self?.quit() }
         controller.onStateChange = { [weak self] in self?.statusItem?.updateIcon() }
         Shortcut.install { [weak self] in self?.controller.toggle() }
         if !demo, !Permissions.accessibility { Permissions.requestAccessibility() }
@@ -63,10 +63,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for sig in [SIGTERM, SIGINT] {
             signal(sig, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
-            source.setEventHandler { NSApp.terminate(nil) }
+            source.setEventHandler { [weak self] in MainActor.assumeIsolated { self?.quit() } }
             source.resume()
             signalSources.append(source)
         }
+    }
+
+    /// AppKit refuses `terminate` while a sheet is attached (the welcome sheet on first launch):
+    /// the sheet is dismissed first, otherwise SIGTERM and "Quit Bar27" would do nothing.
+    private func quit() {
+        settings.showWelcome = false
+        if let window = settingsWindow, let sheet = window.attachedSheet { window.endSheet(sheet) }
+        NSApp.terminate(nil)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
