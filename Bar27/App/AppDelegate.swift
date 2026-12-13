@@ -7,8 +7,9 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: ConcealmentController!
     private var statusItem: StatusItemController?
-    private var layoutWindow: NSWindow?
-    private var hotKey: HotKey?
+    private var updater: Updater!
+    private let settings = SettingsModel()
+    private var settingsWindow: NSWindow?
 
     static func main() {
         let app = NSApplication.shared
@@ -27,23 +28,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ?? .applicationSupport(bundleID: bundleID)
         let demo = DemoMode.isEnabled(arguments: CommandLine.arguments, environment: ProcessInfo.processInfo.environment)
         controller = ConcealmentController(store: store, selfBundleID: bundleID, demo: demo)
-        statusItem = StatusItemController(controller: controller) { [weak self] in self?.showLayout() }
+        // Demo mode never reaches the network.
+        updater = Updater(enabled: !demo)
+        statusItem = StatusItemController(controller: controller, updater: updater) { [weak self] tab in self?.showSettings(tab) }
         controller.onStateChange = { [weak self] in self?.statusItem?.updateIcon() }
-        hotKey = HotKey { [weak self] in self?.controller.toggle() }
+        Shortcut.install { [weak self] in self?.controller.toggle() }
         if !demo, !Permissions.accessibility { Permissions.requestAccessibility() }
         installTerminationSignals()
         controller.start()
         // First launch (nothing is arranged, the icon may end up behind the notch) or test: open the window.
         let defaults = UserDefaults.standard
         if demo || !defaults.bool(forKey: "Onboarded") || defaults.bool(forKey: "OpenLayout") {
-            if !demo { defaults.set(true, forKey: "Onboarded") }
-            showLayout()
+            if !demo, !defaults.bool(forKey: "Onboarded") {
+                defaults.set(true, forKey: "Onboarded")
+                settings.showWelcome = true
+            }
+            // `-OpenTab general|about` and `-ShowWelcome YES`: screenshots and tests.
+            if defaults.bool(forKey: "ShowWelcome") { settings.showWelcome = true }
+            showSettings(SettingsModel.Tab(argument: defaults.string(forKey: "OpenTab")))
         }
     }
 
     /// Double-click on Bar27 in the Finder while it is running: only guaranteed access if the icon is hidden.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showLayout()
+        showSettings(.apps)
         return false
     }
 
@@ -65,15 +73,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         controller?.stop()
     }
 
-    private func showLayout() {
-        if layoutWindow == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: LayoutView(controller: controller)))
-            window.title = String(localized: "Arrange the Menu Bar")
+    private func showSettings(_ tab: SettingsModel.Tab) {
+        settings.tab = tab
+        if settingsWindow == nil {
+            let root = SettingsView(controller: controller, updater: updater, model: settings)
+            let window = NSWindow(contentViewController: NSHostingController(rootView: root))
+            window.title = "Bar27"
+            window.styleMask.insert(.resizable)
             window.isReleasedWhenClosed = false
             window.center()
-            layoutWindow = window
+            settingsWindow = window
         }
         NSApp.activate()
-        layoutWindow?.makeKeyAndOrderFront(nil)
+        settingsWindow?.makeKeyAndOrderFront(nil)
     }
 }

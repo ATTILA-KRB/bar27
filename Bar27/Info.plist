@@ -31,5 +31,13 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Rayan Kroubi — GPLv3</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableSystemProfiling</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/ATTILA-KRB/bar27/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>d/p+jVMxdg5D61pySoF2jUSE0TDfEYz1bLctcrF2PGs=</string>
 </dict>
 </plist>

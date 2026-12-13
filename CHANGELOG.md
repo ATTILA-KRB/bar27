@@ -4,6 +4,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Automatic updates through Sparkle: Bar27 checks the latest GitHub release once a day and offers to install it. The menu has "Check for Updates…", and the check can be turned off in the About tab. Archives are verified with an EdDSA signature.
+- The keyboard shortcut can be changed or cleared in the General tab; a combination already taken by the system or by a menu is refused with an explanation.
+- A welcome sheet on first launch explains the per-app model of macOS 27, the three sections and the two permissions.
+- An About tab with the version, the update settings and links to the source code, the release notes and the issue tracker; "About Bar27" in the menu.
+- Search in the app list, sortable columns, and multiple selection to move several apps to a section at once (buttons or right-click).
+- The delay before hiding again accepts any value from 1 to 600 seconds ("Custom…").
+
+### Changed
+- The "Arrange the Bar" window is now a settings window with three tabs: Apps, General and About. "Open at Login" moved from the menu to the General tab.
+- VoiceOver: the Bar27 icon announces what a click does, each section picker names its app, and decorative images are skipped.
+
+### Fixed
+- With several screens, hovering the menu bar of a screen placed higher or lower than the main one now reveals the hidden icons; the pointer was compared with the main screen only.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added
