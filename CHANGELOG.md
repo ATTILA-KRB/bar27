@@ -4,6 +4,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Added
 - Automatic updates through Sparkle: Bar27 checks the latest GitHub release once a day and offers to install it. The menu has "Check for Updates…", and the check can be turned off in the About tab. Archives are verified with an EdDSA signature.
 - The keyboard shortcut can be changed or cleared in the General tab; a combination already taken by the system or by a menu is refused with an explanation.
