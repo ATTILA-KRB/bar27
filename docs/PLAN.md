@@ -107,3 +107,9 @@ Continuous verification: unit tests of the Planner (without a bar) + integration
 - Validated: native backend (scripts/verify-native.sh), Bar27 icon present in native mode, apps turned back on at SIGTERM and at relaunch after a crash.
 - Done (2026-11-18): "Full Disk Access" guide (`PermissionGuide`, see SPIKES.md).
 - Remaining: a way to reveal without a shortcut under assertion; phase 3 (arrangement UI).
+
+## Status after 0.5.0 (2026-12-14)
+- Done: tabbed settings (Apps, General, Automation, About), welcome sheet, configurable shortcuts, Sparkle updates, CI, Homebrew cask (0.4.0); hidden apps panel with keyboard search, triggers, profiles (0.5.0).
+- Differs from section 3: the panel of hidden apps lists apps, not icons, and brings one back in the real bar (macOS 27 hides per app; no screen capture is needed). Triggers and profiles live in `Bar27Core/Automation.swift`.
+- Remaining from section 4: appearance of the bar, layout import, triggers on Wi‑Fi or schedule.
+

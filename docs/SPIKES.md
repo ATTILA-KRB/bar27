@@ -98,3 +98,17 @@ Clicks on the clock, battery or Wi‑Fi are ignored while the assertion is activ
   4. Everything versioned is written in English: code comments, script output, docs, changelog, commit and PR titles. The one exception is `README.fr.md` and its screenshot.
   5. Strings observed on the French test Mac (window owner "Centre de notifications", item title "À l'écoute") are measurements: they stay as observed, with the English name next to them.
 - **Verified**: demo window launched with `-AppleLanguages "(de)"`, `"(fr)"` and `"(en)"` (capture + vision): German falls back to English, French is fully French, English is fully English. `scripts/test.sh` passes.
+
+## Releases 0.4.0 and 0.5.0 (2026-12-14)
+
+- **Invariants**:
+  1. **Quitting**: AppKit refuses `terminate` while a sheet is attached. `AppDelegate.quit()` ends the welcome sheet first; SIGTERM and "Quit Bar27" both go through it. Without this, every install left a live instance behind.
+  2. **Sparkle**: the helpers ship ad hoc signed and notarization refuses them, so `scripts/build.sh` re-signs them from the inside out (`Installer.xpc`, `Downloader.xpc`, `Autoupdate`, `Updater.app`, the framework), then the app. The feed is `releases/latest/download/appcast.xml`: `appcast.xml` must be attached to **every** release, or the feed returns 404. Sparkle compares `CFBundleVersion`: `scripts/release.sh` refuses a build number that did not grow.
+  3. **Signing key**: `sign_update` run from a script waits on a keychain prompt nobody sees. `scripts/make-appcast.py` reads the key from `BAR27_SPARKLE_KEY` (default `~/.config/bar27/sparkle_ed25519.key`, outside the repository, mode 600). Never print or commit it.
+  4. **Peek** (hidden apps panel): `peeked` and `triggered` are exemptions applied on top of the layout, never written to it. A peek ends after the re-hide delay (10 s when the delay is "Never"), and like a reveal it waits until no menu is open and the pointer has left the menu bar.
+  5. **Configuration**: `configuration.json` (profiles, triggers) is read first; `layout.json` of 0.4 and earlier is the fallback and becomes the first profile. The last profile cannot be deleted.
+  6. **Homebrew**: a cask from a third-party tap is refused until `brew trust attila-krb/tap`. The install instructions give both commands.
+- **Verified**: Sparkle update from the published 0.4.0 to 0.5.0 on the real Mac (offer, EdDSA check, install, relaunch, Gatekeeper accepts the result); `edverify` of the zip against `SUPublicEDKey`; DMG downloaded back with the same SHA-256; the panel on the real bar (the app's icon returns and its menu opens); a "plugged in" trigger keeps its app out of the hidden set.
+- **Open finding**: once, on 2026-12-14, MenuBarAgent stopped applying `trackedApplications` changes: Bar27 logged its writes, `--native` reported `file=in sync` (the file on disk did change), yet the bar stayed the same in both states. `killall MenuBarAgent` restored the behavior. Cause unknown; it happened during a session with several installs, `kill -9` and both backends in a row. Bar27 does not detect this state.
+- **Not verified**: the `verify-*` scripts since the logs were translated; two real displays; a VoiceOver pass.
+
