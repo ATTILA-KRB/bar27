@@ -1,5 +1,1 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Questions and ideas
-    url: https://github.com/ATTILA-KRB/bar27/discussions
-    about: Ask questions or share ideas in Discussions.
+blank_issues_enabled: true

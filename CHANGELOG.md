@@ -11,6 +11,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An About tab with the version, the update settings and links to the source code, the release notes and the issue tracker; "About Bar27" in the menu.
 - Search in the app list, sortable columns, and multiple selection to move several apps to a section at once (buttons or right-click).
 - The delay before hiding again accepts any value from 1 to 600 seconds ("Custom…").
+- The disk image has a background with an arrow to the Applications folder.
+- Bug report and feature request forms on GitHub, reachable from the About tab.
 
 ### Changed
 - The "Arrange the Bar" window is now a settings window with three tabs: Apps, General and About. "Open at Login" moved from the menu to the General tab.
