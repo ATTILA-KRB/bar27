@@ -162,18 +162,18 @@ private struct GuideView: View {
                 Button(action: onClose) { Image(systemName: "xmark.circle.fill") }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel(Text("Fermer"))
+                    .accessibilityLabel(Text("Close"))
             }
             if model.granted {
                 Image(systemName: "checkmark.seal.fill").font(.system(size: 44)).foregroundStyle(.green)
-                Text("Accès accordé").font(.headline)
+                Text("Access granted").font(.headline)
             } else {
-                Text("Glissez Bar27 dans la liste").font(.headline)
+                Text("Drag Bar27 into the list").font(.headline)
                 HStack(spacing: 14) {
                     AppDragSource().frame(width: 64, height: 64)
                     Image(systemName: arrow).font(.title).foregroundStyle(.tint)
                 }
-                Text("Ou cliquez sur « + » sous la liste et choisissez Bar27. Validez si macOS le demande ; Bar27 bascule tout seul.")
+                Text("Or click “+” below the list and choose Bar27. Confirm if macOS asks; Bar27 switches over on its own.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -202,7 +202,7 @@ final class AppDragSourceView: NSImageView, NSDraggingSource {
         image = icon
         imageScaling = .scaleProportionallyUpOrDown
         isEditable = false
-        setAccessibilityLabel(String(localized: "Glissez Bar27 dans la liste"))
+        setAccessibilityLabel(String(localized: "Drag Bar27 into the list"))
     }
 
     required init?(coder: NSCoder) { fatalError() }

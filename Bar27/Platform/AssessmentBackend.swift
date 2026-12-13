@@ -28,9 +28,9 @@ enum AssessmentBackend {
 
         var description: String {
             switch self {
-            case .unavailable: String(localized: "MenuBarClientCore indisponible")
-            case .rejected(let reason): String(localized: "MenuBarAgent a refusé l'assertion : \(reason)")
-            case .timedOut: String(localized: "MenuBarAgent n'a pas répondu en 3 s")
+            case .unavailable: String(localized: "MenuBarClientCore unavailable")
+            case .rejected(let reason): String(localized: "MenuBarAgent rejected the assertion: \(reason)")
+            case .timedOut: String(localized: "MenuBarAgent did not respond within 3 s")
             }
         }
     }

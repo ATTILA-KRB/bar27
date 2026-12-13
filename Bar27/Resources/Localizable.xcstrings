@@ -1,75 +1,7 @@
 {
-  "sourceLanguage": "fr",
+  "sourceLanguage": "en",
   "strings": {
-    "Fermer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fermer"
-          }
-        }
-      }
-    },
-    "Accès accordé": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Access granted"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accès accordé"
-          }
-        }
-      }
-    },
-    "Glissez Bar27 dans la liste": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag Bar27 into the list"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glissez Bar27 dans la liste"
-          }
-        }
-      }
-    },
-    "Ou cliquez sur « + » sous la liste et choisissez Bar27. Validez si macOS le demande ; Bar27 bascule tout seul.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Or click “+” below the list and choose Bar27. Confirm if macOS asks; Bar27 switches over on its own."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ou cliquez sur « + » sous la liste et choisissez Bar27. Validez si macOS le demande ; Bar27 bascule tout seul."
-          }
-        }
-      }
-    },
-    " · lentes : %@": {
+    " · slow: %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -86,24 +18,7 @@
         }
       }
     },
-    "%@ · lecture %lld ms": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · read in %lld ms"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · lecture %lld ms"
-          }
-        }
-      }
-    },
-    "%@ · mode démo (données fictives)": {
+    "%@ · demo mode (fictitious data)": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -120,7 +35,7 @@
         }
       }
     },
-    "%@ · non lancée": {
+    "%@ · not running": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -137,7 +52,24 @@
         }
       }
     },
-    "%lld icônes": {
+    "%@ · read in %lld ms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · read in %lld ms"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · lecture %lld ms"
+          }
+        }
+      }
+    },
+    "%lld icons": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -229,7 +161,24 @@
         }
       }
     },
-    "Accessibilité (obligatoire)": {
+    "Access granted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access granted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès accordé"
+          }
+        }
+      }
+    },
+    "Accessibility (required)": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -246,87 +195,87 @@
         }
       }
     },
-    "Accès complet au disque (recommandé)": {
+    "Allow Accessibility…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full Disk Access (recommended)"
+            "value": "Allow Accessibility…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accès complet au disque (recommandé)"
+            "value": "Autoriser l'accessibilité…"
           }
         }
       }
     },
-    "Actualiser": {
+    "Allow Bar27 in System Settings > General > Login Items & Extensions so it opens at login.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refresh"
+            "value": "Allow Bar27 in System Settings > General > Login Items & Extensions so it opens at login."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualiser"
+            "value": "Autorisez Bar27 dans Réglages Système > Général > Ouverture et extensions pour qu'il s'ouvre à la connexion."
           }
         }
       }
     },
-    "Afficher au survol d'une zone vide de la barre": {
+    "Allow…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show when hovering an empty area of the menu bar"
+            "value": "Allow…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher au survol d'une zone vide de la barre"
+            "value": "Autoriser…"
           }
         }
       }
     },
-    "Afficher les éléments masqués": {
+    "Also hide Spotlight and system items": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show Hidden Items"
+            "value": "Also hide Spotlight and system items"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher les éléments masqués"
+            "value": "Masquer aussi Spotlight et les éléments système"
           }
         }
       }
     },
-    "Annuler": {
+    "Always hidden": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel"
+            "value": "Always hidden"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler"
+            "value": "Toujours masqué"
           }
         }
       }
@@ -348,41 +297,7 @@
         }
       }
     },
-    "Appels CoreFoundation avec conteneur indisponibles": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CoreFoundation container calls unavailable"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appels CoreFoundation avec conteneur indisponibles"
-          }
-        }
-      }
-    },
-    "Automatique": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatique"
-          }
-        }
-      }
-    },
-    "Autorisation requise": {
+    "Approval required": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -399,58 +314,58 @@
         }
       }
     },
-    "Autoriser l'accessibilité…": {
+    "Arrange the Bar…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Accessibility…"
+            "value": "Arrange the Bar…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser l'accessibilité…"
+            "value": "Organiser la barre…"
           }
         }
       }
     },
-    "Autoriser…": {
+    "Arrange the Menu Bar": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow…"
+            "value": "Arrange the Menu Bar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser…"
+            "value": "Organiser la barre des menus"
           }
         }
       }
     },
-    "Autorisez Bar27 dans Réglages Système > Général > Ouverture et extensions pour qu'il s'ouvre à la connexion.": {
+    "Automatic": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Bar27 in System Settings > General > Login Items & Extensions so it opens at login."
+            "value": "Automatic"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez Bar27 dans Réglages Système > Général > Ouverture et extensions pour qu'il s'ouvre à la connexion."
+            "value": "Automatique"
           }
         }
       }
     },
-    "Bar27 n'a pas pu modifier l'ouverture à la connexion : %@": {
+    "Bar27 couldn't change the open-at-login setting: %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -467,24 +382,7 @@
         }
       }
     },
-    "Bar27 — afficher les icônes masquées (⌃⌥⌘B)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bar27 — show hidden icons (⌃⌥⌘B)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bar27 — afficher les icônes masquées (⌃⌥⌘B)"
-          }
-        }
-      }
-    },
-    "Bar27 — masquer (⌃⌥⌘B)": {
+    "Bar27 — hide icons (⌃⌥⌘B)": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -501,7 +399,24 @@
         }
       }
     },
-    "Batterie": {
+    "Bar27 — show hidden icons (⌃⌥⌘B)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bar27 — show hidden icons (⌃⌥⌘B)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bar27 — afficher les icônes masquées (⌃⌥⌘B)"
+          }
+        }
+      }
+    },
+    "Battery": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -518,7 +433,7 @@
         }
       }
     },
-    "Calendrier": {
+    "Calendar": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -535,7 +450,41 @@
         }
       }
     },
-    "Choisissez quelles apps restent visibles. « Masqué » : affiché d'un clic sur Bar27, au survol d'une zone vide de la barre ou avec ⌃⌥⌘B. « Toujours masqué » : seulement avec « Tout afficher ».": {
+    "Can't open at login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't open at login"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture à la connexion impossible"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Choose which apps stay visible. “Hidden”: shown with a click on Bar27, by hovering an empty area of the menu bar, or with ⌃⌥⌘B. “Always hidden”: only with “Show All”.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -552,7 +501,7 @@
         }
       }
     },
-    "Horloge": {
+    "Clock": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -569,262 +518,75 @@
         }
       }
     },
-    "Hors de portée de l'interrupteur natif : méthode de secours pour eux seuls ; les clics sur l'horloge, le Wi‑Fi et la batterie sont alors relayés.": {
+    "Close": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Out of reach of the native switch: the fallback method is used for these only, and clicks on the clock, Wi‑Fi and battery are relayed."
+            "value": "Close"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hors de portée de l'interrupteur natif : méthode de secours pour eux seuls ; les clics sur l'horloge, le Wi‑Fi et la batterie sont alors relayés."
+            "value": "Fermer"
           }
         }
       }
     },
-    "Icônes": {
+    "CoreFoundation container calls unavailable": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Icons"
+            "value": "CoreFoundation container calls unavailable"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Icônes"
+            "value": "Appels CoreFoundation avec conteneur indisponibles"
           }
         }
       }
     },
-    "Interrupteur natif (accès complet au disque)": {
+    "Could not save the layout: %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Native switch (Full Disk Access)"
+            "value": "Could not save the layout: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interrupteur natif (accès complet au disque)"
+            "value": "Sauvegarde du layout : %@"
           }
         }
       }
     },
-    "Jamais": {
+    "Drag Bar27 into the list": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Never"
+            "value": "Drag Bar27 into the list"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jamais"
+            "value": "Glissez Bar27 dans la liste"
           }
         }
       }
     },
-    "Masquage indisponible (MenuBarClientCore absent)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiding unavailable (MenuBarClientCore missing)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquage indisponible (MenuBarClientCore absent)"
-          }
-        }
-      }
-    },
-    "Masquer aussi Spotlight et les éléments système": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Also hide Spotlight and system items"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquer aussi Spotlight et les éléments système"
-          }
-        }
-      }
-    },
-    "Masquer les éléments": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide Items"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquer les éléments"
-          }
-        }
-      }
-    },
-    "Masqué": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hidden"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masqué"
-          }
-        }
-      }
-    },
-    "Masquées : %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hidden: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquées : %@"
-          }
-        }
-      }
-    },
-    "MenuBarAgent a refusé l'assertion : %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MenuBarAgent rejected the assertion: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MenuBarAgent a refusé l'assertion : %@"
-          }
-        }
-      }
-    },
-    "MenuBarAgent n'a pas répondu en 3 s": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MenuBarAgent did not respond within 3 s"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MenuBarAgent n'a pas répondu en 3 s"
-          }
-        }
-      }
-    },
-    "MenuBarClientCore indisponible": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MenuBarClientCore unavailable"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MenuBarClientCore indisponible"
-          }
-        }
-      }
-    },
-    "Musique": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Music"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musique"
-          }
-        }
-      }
-    },
-    "Méthode : %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Method: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Méthode : %@"
-          }
-        }
-      }
-    },
-    "Méthode de masquage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiding method"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Méthode de masquage"
-          }
-        }
-      }
-    },
-    "Méthode de secours": {
+    "Fallback method": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -841,19 +603,308 @@
         }
       }
     },
-    "Météo": {
+    "Full Disk Access (recommended)": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weather"
+            "value": "Full Disk Access (recommended)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Météo"
+            "value": "Accès complet au disque (recommandé)"
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masqué"
+          }
+        }
+      }
+    },
+    "Hidden: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquées : %@"
+          }
+        }
+      }
+    },
+    "Hide Items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Items"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les éléments"
+          }
+        }
+      }
+    },
+    "Hide again after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide again after"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-masquer après"
+          }
+        }
+      }
+    },
+    "Hiding method": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiding method"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode de masquage"
+          }
+        }
+      }
+    },
+    "Hiding unavailable (MenuBarClientCore missing)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiding unavailable (MenuBarClientCore missing)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquage indisponible (MenuBarClientCore absent)"
+          }
+        }
+      }
+    },
+    "Icons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icons"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes"
+          }
+        }
+      }
+    },
+    "Make everything visible again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make everything visible again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout remettre en visible"
+          }
+        }
+      }
+    },
+    "Make everything visible again?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make everything visible again?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout remettre en visible ?"
+          }
+        }
+      }
+    },
+    "MenuBarAgent did not respond within 3 s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MenuBarAgent did not respond within 3 s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MenuBarAgent n'a pas répondu en 3 s"
+          }
+        }
+      }
+    },
+    "MenuBarAgent rejected the assertion: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MenuBarAgent rejected the assertion: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MenuBarAgent a refusé l'assertion : %@"
+          }
+        }
+      }
+    },
+    "MenuBarClientCore unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MenuBarClientCore unavailable"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MenuBarClientCore indisponible"
+          }
+        }
+      }
+    },
+    "Method: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Method: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode : %@"
+          }
+        }
+      }
+    },
+    "Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musique"
+          }
+        }
+      }
+    },
+    "Native switch (Full Disk Access)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native switch (Full Disk Access)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrupteur natif (accès complet au disque)"
+          }
+        }
+      }
+    },
+    "Never": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
+          }
+        }
+      }
+    },
+    "Not tracked by macOS yet: will retry on the next change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not tracked by macOS yet: will retry on the next change"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore suivie par macOS : réessai au prochain changement"
           }
         }
       }
@@ -875,58 +926,7 @@
         }
       }
     },
-    "Organiser la barre des menus": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrange the Menu Bar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Organiser la barre des menus"
-          }
-        }
-      }
-    },
-    "Organiser la barre…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrange the Bar…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Organiser la barre…"
-          }
-        }
-      }
-    },
-    "Ouverture à la connexion impossible": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Can't open at login"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouverture à la connexion impossible"
-          }
-        }
-      }
-    },
-    "Ouvrir Réglages": {
+    "Open System Settings": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -943,7 +943,7 @@
         }
       }
     },
-    "Ouvrir à la connexion": {
+    "Open at Login": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -960,92 +960,41 @@
         }
       }
     },
-    "Pas encore suivie par macOS : réessai au prochain changement": {
+    "Or click “+” below the list and choose Bar27. Confirm if macOS asks; Bar27 switches over on its own.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not tracked by macOS yet: will retry on the next change"
+            "value": "Or click “+” below the list and choose Bar27. Confirm if macOS asks; Bar27 switches over on its own."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore suivie par macOS : réessai au prochain changement"
+            "value": "Ou cliquez sur « + » sous la liste et choisissez Bar27. Validez si macOS le demande ; Bar27 bascule tout seul."
           }
         }
       }
     },
-    "Pour lire les icônes de la barre et relayer les clics.": {
+    "Out of reach of the native switch: the fallback method is used for these only, and clicks on the clock, Wi‑Fi and battery are relayed.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To read the menu bar icons and relay clicks."
+            "value": "Out of reach of the native switch: the fallback method is used for these only, and clicks on the clock, Wi‑Fi and battery are relayed."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour lire les icônes de la barre et relayer les clics."
+            "value": "Hors de portée de l'interrupteur natif : méthode de secours pour eux seuls ; les clics sur l'horloge, le Wi‑Fi et la batterie sont alors relayés."
           }
         }
       }
     },
-    "Pour masquer via l'interrupteur natif de macOS : l'icône de Bar27 et les clics sur l'horloge, le Wi‑Fi, la batterie restent normaux. Sans lui, méthode de secours. Ajoutez Bar27 dans la liste (« + » ou glisser-déposer) ; Bar27 bascule tout seul.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To hide icons with macOS's native switch: the Bar27 icon and clicks on the clock, Wi‑Fi and battery stay normal. Without it, Bar27 uses the fallback method. Add Bar27 to the list (“+” or drag and drop); Bar27 switches automatically."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour masquer via l'interrupteur natif de macOS : l'icône de Bar27 et les clics sur l'horloge, le Wi‑Fi, la batterie restent normaux. Sans lui, méthode de secours. Ajoutez Bar27 dans la liste (« + » ou glisser-déposer) ; Bar27 bascule tout seul."
-          }
-        }
-      }
-    },
-    "Préférence trackedApplications illisible (accès au conteneur Centre de contrôle refusé ?)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "trackedApplications preference unreadable (Control Center container access denied?)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Préférence trackedApplications illisible (accès au conteneur Centre de contrôle refusé ?)"
-          }
-        }
-      }
-    },
-    "Préférence trackedApplications non synchronisée": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "trackedApplications preference not synchronized"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Préférence trackedApplications non synchronisée"
-          }
-        }
-      }
-    },
-    "Quitter Bar27": {
+    "Quit Bar27": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1062,70 +1011,19 @@
         }
       }
     },
-    "Raccourci": {
+    "Refresh": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shortcut"
+            "value": "Refresh"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raccourci"
-          }
-        }
-      }
-    },
-    "Re-masquer après": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide again after"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Re-masquer après"
-          }
-        }
-      }
-    },
-    "Restent visibles (hors de portée de l'interrupteur natif) : %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Still visible (out of reach of the native switch): %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restent visibles (hors de portée de l'interrupteur natif) : %@"
-          }
-        }
-      }
-    },
-    "Sauvegarde du layout : %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not save the layout: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sauvegarde du layout : %@"
+            "value": "Actualiser"
           }
         }
       }
@@ -1147,6 +1045,74 @@
         }
       }
     },
+    "Shortcut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourci"
+          }
+        }
+      }
+    },
+    "Show All": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher"
+          }
+        }
+      }
+    },
+    "Show Hidden Items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Hidden Items"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les éléments masqués"
+          }
+        }
+      }
+    },
+    "Show when hovering an empty area of the menu bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show when hovering an empty area of the menu bar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher au survol d'une zone vide de la barre"
+          }
+        }
+      }
+    },
     "Spotlight": {
       "extractionState": "manual",
       "localizations": {
@@ -1164,70 +1130,70 @@
         }
       }
     },
-    "Toujours masqué": {
+    "Still visible (out of reach of the native switch): %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Always hidden"
+            "value": "Still visible (out of reach of the native switch): %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toujours masqué"
+            "value": "Restent visibles (hors de portée de l'interrupteur natif) : %@"
           }
         }
       }
     },
-    "Tout afficher": {
+    "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show All"
+            "value": "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout afficher"
+            "value": "Élément système : activez « Masquer aussi Spotlight… » ci-dessous, ou retirez-le dans Réglages > Centre de contrôle"
           }
         }
       }
     },
-    "Tout remettre en visible": {
+    "To hide icons with macOS's native switch: the Bar27 icon and clicks on the clock, Wi‑Fi and battery stay normal. Without it, Bar27 uses the fallback method. Add Bar27 to the list (“+” or drag and drop); Bar27 switches automatically.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make everything visible again"
+            "value": "To hide icons with macOS's native switch: the Bar27 icon and clicks on the clock, Wi‑Fi and battery stay normal. Without it, Bar27 uses the fallback method. Add Bar27 to the list (“+” or drag and drop); Bar27 switches automatically."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout remettre en visible"
+            "value": "Pour masquer via l'interrupteur natif de macOS : l'icône de Bar27 et les clics sur l'horloge, le Wi‑Fi, la batterie restent normaux. Sans lui, méthode de secours. Ajoutez Bar27 dans la liste (« + » ou glisser-déposer) ; Bar27 bascule tout seul."
           }
         }
       }
     },
-    "Tout remettre en visible ?": {
+    "To read the menu bar icons and relay clicks.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make everything visible again?"
+            "value": "To read the menu bar icons and relay clicks."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout remettre en visible ?"
+            "value": "Pour lire les icônes de la barre et relayer les clics."
           }
         }
       }
@@ -1249,6 +1215,23 @@
         }
       }
     },
+    "Weather": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Météo"
+          }
+        }
+      }
+    },
     "Wi‑Fi": {
       "extractionState": "manual",
       "localizations": {
@@ -1266,41 +1249,7 @@
         }
       }
     },
-    "aucune": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "none"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "aucune"
-          }
-        }
-      }
-    },
-    "interrupteur natif": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "native switch"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "interrupteur natif"
-          }
-        }
-      }
-    },
-    "méthode de secours (clics système relayés : %lld)": {
+    "fallback method (system clicks relayed: %lld)": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1317,19 +1266,70 @@
         }
       }
     },
-    "Élément système : activez « Masquer aussi Spotlight… » ci-dessous, ou retirez-le dans Réglages > Centre de contrôle": {
+    "native switch": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "System item: turn on “Also hide Spotlight…” below, or remove it in System Settings > Control Center"
+            "value": "native switch"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Élément système : activez « Masquer aussi Spotlight… » ci-dessous, ou retirez-le dans Réglages > Centre de contrôle"
+            "value": "interrupteur natif"
+          }
+        }
+      }
+    },
+    "none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "none"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune"
+          }
+        }
+      }
+    },
+    "trackedApplications preference not synchronized": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trackedApplications preference not synchronized"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférence trackedApplications non synchronisée"
+          }
+        }
+      }
+    },
+    "trackedApplications preference unreadable (Control Center container access denied?)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trackedApplications preference unreadable (Control Center container access denied?)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférence trackedApplications illisible (accès au conteneur Centre de contrôle refusé ?)"
           }
         }
       }
