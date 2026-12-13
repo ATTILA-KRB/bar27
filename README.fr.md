@@ -34,8 +34,11 @@ Nécessite **macOS 27**.
 **Homebrew** :
 
 ```sh
+brew trust attila-krb/tap
 brew install --cask attila-krb/tap/bar27
 ```
+
+Homebrew demande d'approuver un tap tiers avant d'installer depuis celui-ci.
 
 Ouvrez ensuite Bar27. Un écran d'accueil demande deux autorisations :
 

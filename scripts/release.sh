@@ -32,7 +32,7 @@ awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHA
 cat >> "$NOTES" <<NOTES_END
 
 ---
-Requires macOS 27. Download \`Bar27-$VERSION.dmg\`, open it and drag Bar27 to Applications, or run \`brew install --cask attila-krb/tap/bar27\`. Notarized by Apple.
+Requires macOS 27. Download \`Bar27-$VERSION.dmg\`, open it and drag Bar27 to Applications, or run \`brew trust attila-krb/tap\` then \`brew install --cask attila-krb/tap/bar27\`. Notarized by Apple.
 NOTES_END
 
 if [ "$DRY" == "--dry-run" ]; then
