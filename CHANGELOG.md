@@ -4,6 +4,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-14
+
+### Fixed
+- Renaming a profile no longer switches to another profile while you type.
+- A configuration file Bar27 cannot read (damaged, or written by a later version) is set aside as `configuration.unreadable.json` instead of being overwritten.
+- At launch the profile follows the displays that are connected, with or without an external one.
+- Pressing Return twice in the hidden apps panel no longer opens then closes the app's menu.
+- Switching profile ends a peek in progress.
+- `scripts/release.sh` can be run again after a failed publication: it reuses the tag when it is on the same commit.
+
 ## [0.5.0] - 2026-12-14
 
 ### Added

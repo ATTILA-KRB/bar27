@@ -40,7 +40,12 @@ if [ "$DRY" == "--dry-run" ]; then
     exit 0
 fi
 # The tag is pushed first: this is the path used for 0.4.0 and 0.5.0.
-git tag "v$VERSION" "$(git rev-parse HEAD)"
+# Safe to run again after a failed `gh release create`: an existing tag is reused if it is on HEAD.
+if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+    [ "$(git rev-parse "v$VERSION^{commit}")" == "$(git rev-parse HEAD)" ] || { echo "ERROR: tag v$VERSION exists on another commit"; exit 1; }
+else
+    git tag "v$VERSION" "$(git rev-parse HEAD)"
+fi
 git push -q origin "v$VERSION"
 gh release create "v$VERSION" "build/Bar27-$VERSION.dmg" "build/Bar27-$VERSION.zip" build/appcast.xml \
     --verify-tag --title "Bar27 $VERSION" --notes-file "$NOTES"

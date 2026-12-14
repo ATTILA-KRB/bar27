@@ -12,6 +12,7 @@ final class FinderPanel {
     private let controller: ConcealmentController
     private var panel: KeyPanel?
     private let model = FinderModel()
+    private var pressTask: Task<Void, Never>?
     private let logger = Logger(category: "Finder")
 
     init(controller: ConcealmentController) {
@@ -23,6 +24,7 @@ final class FinderPanel {
     }
 
     private func show() {
+        pressTask?.cancel()
         model.reset()
         let panel = panel ?? makePanel()
         self.panel = panel
@@ -68,9 +70,12 @@ final class FinderPanel {
         controller.peek(bundleID)
         guard !controller.isDemo else { return }
         // The icon comes back a moment after the switch: try to open its menu, give up quietly.
-        Task {
+        // One attempt at a time: two loops pressing the same icon would open then close its menu.
+        pressTask?.cancel()
+        pressTask = Task {
             for _ in 0..<8 {
                 try? await Task.sleep(for: .milliseconds(250))
+                if Task.isCancelled { return }
                 if await ItemProvider.pressFirstItem(of: bundleID) { return }
             }
         }

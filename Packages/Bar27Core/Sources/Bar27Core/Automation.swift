@@ -129,10 +129,15 @@ public struct Configuration: Codable, Equatable, Sendable {
         return true
     }
 
-    public mutating func updateProfile(_ id: UUID, _ change: (inout Profile) -> Void) {
-        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
+    /// `true` if the activation rule changed: only then may the active profile have to change
+    /// (a rename must not switch profile under the user).
+    @discardableResult
+    public mutating func updateProfile(_ id: UUID, _ change: (inout Profile) -> Void) -> Bool {
+        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return false }
+        let activation = profiles[index].activation
         change(&profiles[index])
         profiles[index].id = id
+        return profiles[index].activation != activation
     }
 
     /// Profile to switch to for this environment: the first one whose activation matches, `nil`
@@ -167,12 +172,20 @@ public struct ConfigurationStore: Sendable {
         return ConfigurationStore(url: legacy.url.deletingLastPathComponent().appending(path: "configuration.json"), legacy: legacy)
     }
 
+    /// Where an unreadable file is set aside, so that the next save does not destroy it.
+    public var unreadableURL: URL { url.deletingPathExtension().appendingPathExtension("unreadable.json") }
+
     /// Missing or unreadable file: the layout of the previous versions becomes the first profile.
+    /// An unreadable file (damaged, or written by a later version with a trigger kind this one
+    /// does not know) is moved to `unreadableURL` first: profiles and triggers are not lost.
     public func load(defaultProfileName: String) -> Configuration {
-        if let data = try? Data(contentsOf: url),
-           let configuration = try? JSONDecoder().decode(Configuration.self, from: data),
-           let repaired = configuration.repaired {
-            return repaired
+        if let data = try? Data(contentsOf: url) {
+            if let configuration = try? JSONDecoder().decode(Configuration.self, from: data),
+               let repaired = configuration.repaired {
+                return repaired
+            }
+            try? FileManager.default.removeItem(at: unreadableURL)
+            try? FileManager.default.moveItem(at: url, to: unreadableURL)
         }
         return Configuration(profile: Profile(name: defaultProfileName, layout: legacy.load()))
     }
