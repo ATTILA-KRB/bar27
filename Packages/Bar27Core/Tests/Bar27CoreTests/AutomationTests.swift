@@ -117,3 +117,46 @@ import Testing
     try "not json".write(to: store.url, atomically: true, encoding: .utf8)
     #expect(store.load(defaultProfileName: "Fresh").activeProfile.layout == Layout())
 }
+
+@Test func storeSetsAnUnreadableFileAsideInsteadOfOverwritingIt() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: "bar27-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let store = ConfigurationStore(url: directory.appending(path: "configuration.json"), legacy: LayoutStore(url: directory.appending(path: "layout.json")))
+    var configuration = Configuration(profile: Profile(name: "Work"))
+    configuration.triggers = [Trigger(bundleID: "a", kind: .onBattery)]
+    try store.save(configuration)
+    // A later version wrote a trigger kind this one does not know.
+    let future = try String(contentsOf: store.url, encoding: .utf8).replacingOccurrences(of: "\"onBattery\"", with: "\"onWiFi\"")
+    try future.write(to: store.url, atomically: true, encoding: .utf8)
+
+    let loaded = store.load(defaultProfileName: "Fresh")
+    #expect(loaded.profiles.map(\.name) == ["Fresh"])
+    try store.save(loaded)
+    #expect(try String(contentsOf: store.unreadableURL, encoding: .utf8) == future, "The file is kept as it was")
+    #expect(store.load(defaultProfileName: "x") == loaded)
+}
+
+@Test func renamingAProfileKeepsItsIdAndReportsNoActivationChange() {
+    var configuration = Configuration(profile: Profile(name: "Default"))
+    let docked = configuration.addProfile(named: "Docked")
+    let renamed = configuration.updateProfile(docked.id) { $0.name = "Desk"; $0.id = UUID() }
+    #expect(!renamed, "A rename is not a reason to switch profile")
+    #expect(configuration.profiles.map(\.name) == ["Default", "Desk"])
+    #expect(configuration.profiles[1].id == docked.id)
+    let ruled = configuration.updateProfile(docked.id) { $0.activation = .externalDisplay }
+    #expect(ruled)
+    let unknown = configuration.updateProfile(UUID()) { $0.activation = .builtInOnly }
+    #expect(!unknown)
+}
+
+@Test func automaticProfileWithNoneOrSeveralMatches() {
+    var configuration = Configuration(profile: Profile(name: "Default"))
+    #expect(configuration.automaticProfileID(in: Environment(externalDisplay: true)) == nil, "No rule: the manual choice stands")
+    #expect(configuration.automaticProfileID(in: Environment()) == nil)
+    let first = configuration.addProfile(named: "First")
+    let second = configuration.addProfile(named: "Second")
+    configuration.updateProfile(first.id) { $0.activation = .externalDisplay }
+    configuration.updateProfile(second.id) { $0.activation = .externalDisplay }
+    #expect(configuration.automaticProfileID(in: Environment(externalDisplay: true)) == first.id, "Several match: the first in the list")
+    #expect(configuration.automaticProfileID(in: Environment()) == nil)
+}

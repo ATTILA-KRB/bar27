@@ -77,6 +77,7 @@ final class ConcealmentController {
     @ObservationIgnored private var peekedAt = Date.distantPast
     @ObservationIgnored private var peekTimer: Timer?
     @ObservationIgnored private var environment = Environment()
+    @ObservationIgnored private var hasEnvironment = false
     @ObservationIgnored private lazy var environmentMonitor = EnvironmentMonitor { [weak self] in self?.environmentChanged($0) }
     @ObservationIgnored private let selfBundleID: String
     @ObservationIgnored private let logger = Logger(category: "ConcealmentController")
@@ -230,6 +231,9 @@ final class ConcealmentController {
     func activateProfile(_ id: UUID) {
         guard id != configuration.activeProfileID, configuration.activate(id) else { return }
         layout = configuration.activeProfile.layout
+        // A peek belongs to the layout it was asked in.
+        peekTimer?.invalidate()
+        peeked = []
         logger.notice("Profile: \(self.configuration.activeProfile.name, privacy: .public)")
         persist()
         apply()
@@ -249,9 +253,10 @@ final class ConcealmentController {
     }
 
     func updateProfile(_ id: UUID, _ change: (inout Profile) -> Void) {
-        configuration.updateProfile(id, change)
+        let activationChanged = configuration.updateProfile(id, change)
         persist()
-        applyAutomaticProfile()
+        // Not on a rename: typing a name must not switch away from a profile picked by hand.
+        if activationChanged { applyAutomaticProfile() }
     }
 
     var triggers: [Trigger] {
@@ -265,7 +270,10 @@ final class ConcealmentController {
     }
 
     private func environmentChanged(_ new: Environment) {
-        let displaysChanged = new.externalDisplay != environment.externalDisplay
+        // The first report counts as a change: at launch the profile follows the displays present,
+        // with or without an external one.
+        let displaysChanged = !hasEnvironment || new.externalDisplay != environment.externalDisplay
+        hasEnvironment = true
         environment = new
         // Only a change of displays switches profile: a profile picked by hand stays until then.
         if displaysChanged { applyAutomaticProfile() }
