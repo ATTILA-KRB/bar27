@@ -302,8 +302,16 @@ final class ConcealmentController {
 
     func refreshItems() async {
         if isDemo { return }
+        if let drawn = await MenuBarAgentHost.drawnApps() { iconOwners.formUnion(drawn) }
         lastScan = await ItemProvider.scan()
         refreshSystemFrames()
+    }
+
+    /// Apps with an icon, for the lists of the settings. The sweep of the apps can come back empty for a
+    /// while (seen on 27.3.1): the apps MenuBarAgent has drawn since launch complete it.
+    var appsWithIcon: [(bundleID: String, name: String?)] {
+        let scanned = (lastScan?.items ?? []).map { (bundleID: $0.bundleID, name: $0.appName) }
+        return scanned + iconOwners.subtracting(scanned.map(\.bundleID)).map { (bundleID: $0, name: nil) }
     }
 
     var nativeAvailable: Bool { NativeAllowListBackend.isAvailable }

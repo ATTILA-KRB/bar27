@@ -21,7 +21,7 @@ struct AppsPane: View {
         }
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         return LayoutRows.make(
-            scanned: (controller.lastScan?.items ?? []).map { ($0.bundleID, $0.appName) },
+            scanned: controller.appsWithIcon,
             layout: controller.layout,
             running: running,
             selfBundleID: Bundle.main.bundleIdentifier ?? "",
