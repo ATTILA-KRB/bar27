@@ -67,6 +67,14 @@ final class ConcealmentController {
     @ObservationIgnored var onStateChange: (() -> Void)?
 
     @ObservationIgnored private var token: ConcealmentToken?
+    /// MenuBarAgent process that holds `token`: an assertion dies with it.
+    @ObservationIgnored private var tokenAgent: pid_t?
+    @ObservationIgnored private var outcomeTask: Task<Void, Never>?
+    /// Apps seen with an icon in the bar since launch.
+    @ObservationIgnored private var iconOwners: Set<String> = []
+    /// Apps whose native switch has no effect: hidden by the assertion instead.
+    @ObservationIgnored private var assistedApps: Set<String> = []
+    @ObservationIgnored private var agentRestartedAt = Date.distantPast
     @ObservationIgnored private var applyTask: Task<Void, Never>?
     @ObservationIgnored private var pendingApply = false
     @ObservationIgnored private var bridging = false
@@ -322,30 +330,36 @@ final class ConcealmentController {
     private func applyOnce() async {
         // During a relay the assertion is deliberately lifted; bridgeClick calls apply() again.
         guard !bridging else { return }
+        outcomeTask?.cancel()
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         switch backend {
         case .native:
+            if let drawn = await MenuBarAgentHost.drawnApps() { iconOwners.formUnion(drawn) }
             do {
                 // In native mode the switch is persistent: also turn off apps that are not running.
                 let wanted = Set(layout.exempting(exempt).sections.filter { Self.isConcealed($0.value, in: state) }.keys)
                     .subtracting([selfBundleID, menuBarAgentBundleID])
                 let untracked = try NativeAllowListBackend.apply(concealed: wanted)
                 lastError = nil
-                let residue = untracked.intersection(running)
+                assistedApps.formIntersection(running)
                 // System items (Spotlight…) outside the switch: assertion for them alone, if requested.
+                // Apps whose switch has no effect: always.
+                let outside = untracked.intersection(running)
+                let residue = (concealSystemItems ? outside : []).union(assistedApps.intersection(wanted))
                 var assisted = Set<String>()
-                if concealSystemItems, !residue.isEmpty {
+                if !residue.isEmpty {
                     let residueLayout = Layout(sections: Dictionary(uniqueKeysWithValues: residue.map { ($0, Section.hidden) }))
                     let plan = ConcealmentPlanner.plan(layout: residueLayout, state: .collapsed, runningBundleIDs: running, selfBundleID: selfBundleID)
                     if await applyAssertion(plan) { assisted = residue }
                 } else {
                     _ = await applyAssertion(nil)
                 }
-                unconcealable = residue.subtracting(assisted).sorted()
+                unconcealable = outside.union(residue).subtracting(assisted).sorted()
                 concealed = wanted.subtracting(untracked).union(assisted).sorted()
                 if !unconcealable.isEmpty {
                     logger.notice("Cannot be hidden natively: \(self.unconcealable.joined(separator: " "), privacy: .public)")
                 }
+                checkOutcome(expected: wanted.subtracting(untracked).intersection(running))
             } catch {
                 lastError = String(describing: error)
                 logger.error("Native hiding failed, falling back to the assertion: \(String(describing: error), privacy: .public)")
@@ -359,6 +373,54 @@ final class ConcealmentController {
         // System items move when apps appear/disappear, including via the native switch
         // without an assertion change: stale frames = clicks wrongly relayed or lost.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.refreshSystemFrames() }
+    }
+
+    // MARK: Checking the result
+
+    /// The write succeeds even when MenuBarAgent ignores it: look at the bar once it has settled.
+    /// Any later `applyOnce` cancels this look and starts its own.
+    private func checkOutcome(expected: Set<String>) {
+        outcomeTask = Task { [weak self] in
+            // Known cause, no need to wait for the evidence.
+            if MenuBarAgentHost.isDeaf, let self, canRestartAgent {
+                logger.notice("MenuBarAgent is older than cfprefsd and no longer hears changes")
+                await restartAgent()
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled, let onBar = await MenuBarAgentHost.drawnApps(), !Task.isCancelled, let self else { return }
+            switch NativeOutcomeRule.judge(expected: expected, onBar: onBar, known: iconOwners, assisted: assistedApps, canRestart: canRestartAgent) {
+            case .settled(let left):
+                logger.info("Outcome checked: \(expected.count) off, still visible: \(left.sorted().joined(separator: " "), privacy: .public)")
+                guard !left.isEmpty else { return }
+                unconcealable = Set(unconcealable).union(left).sorted()
+                concealed.removeAll(where: left.contains)
+            case .restartAgent:
+                logger.notice("MenuBarAgent ignored the switches")
+                await restartAgent()
+            case .assist(let left):
+                logger.notice("Switch without effect, using the assertion: \(left.sorted().joined(separator: " "), privacy: .public)")
+                assistedApps.formUnion(left)
+                apply()
+            }
+        }
+    }
+
+    private var canRestartAgent: Bool { Date().timeIntervalSince(agentRestartedAt) > 60 }
+
+    private func restartAgent() async {
+        agentRestartedAt = Date()
+        // Detached from the look that asked for it: a cancellation must not cut the wait short.
+        let restarted = await Task.detached { await MenuBarAgentHost.restart() }.value
+        logger.notice("MenuBarAgent restarted: \(restarted)")
+        apply()
+    }
+
+    /// "Repair the Menu Bar": restarts MenuBarAgent on request and applies the layout again.
+    func repair() {
+        if isDemo { return }
+        assistedApps = []
+        Task { await restartAgent() }
     }
 
     private static func isConcealed(_ section: Section, in state: RevealState) -> Bool {
@@ -381,6 +443,12 @@ final class ConcealmentController {
 
     /// Sets (or lifts, `nil`) the assertion. Returns `false` if it could not be set.
     private func applyAssertion(_ plan: ConcealmentPlan?) async -> Bool {
+        let agent = MenuBarAgentHost.pid
+        if token != nil, agent != tokenAgent {
+            // The agent that held the assertion is gone: set it again on the new one.
+            if let token { AssessmentBackend.invalidate(token) }
+            token = nil
+        }
         guard plan?.allowedBundleIDs != token?.allowedBundleIDs else { return true }
         let previous = token
         if let plan {
@@ -391,6 +459,7 @@ final class ConcealmentController {
             do {
                 // New assertion active BEFORE releasing the old one: no flicker.
                 token = try await AssessmentBackend.activate(allowedBundleIDs: plan.allowedBundleIDs)
+                tokenAgent = agent
             } catch {
                 lastError = String(describing: error)
                 return false
@@ -405,10 +474,16 @@ final class ConcealmentController {
     }
 
     private func releaseEverything() {
+        outcomeTask?.cancel()
+        assistedApps = []
         if let token { AssessmentBackend.invalidate(token) }
         token = nil
         clickBridge.state.withLock { $0.assertionActive = false }
-        if NativeAllowListBackend.isAvailable { NativeAllowListBackend.releaseAll() }
+        if NativeAllowListBackend.isAvailable, !NativeAllowListBackend.recorded.isEmpty {
+            NativeAllowListBackend.releaseAll()
+            // A deaf agent would keep the icons hidden after Bar27 is gone.
+            if MenuBarAgentHost.isDeaf, let agent = MenuBarAgentHost.pid { kill(agent, SIGTERM) }
+        }
         concealed = []
         unconcealable = []
     }

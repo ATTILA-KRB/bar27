@@ -105,7 +105,7 @@ struct AppsPane: View {
     private static func unconcealableHint(_ bundleID: String) -> String {
         bundleID.hasPrefix("com.apple.")
             ? String(localized: "System item: turn on “Also hide Spotlight and system items” in General, or remove it in System Settings > Control Center")
-            : String(localized: "Not tracked by macOS yet: will retry on the next change")
+            : String(localized: "macOS still shows it: try “Repair the Menu Bar” in the Bar27 menu")
     }
 
     private static func sectionName(_ section: Bar27Core.Section) -> String {
@@ -202,7 +202,7 @@ struct AppsPane: View {
                 Text("Method: \(controller.backend == .native || DemoMode.snapshot ? String(localized: "native switch") : String(localized: "fallback method (system clicks relayed: \(controller.bridgedClicks))"))")
                 Text("Hidden: \(concealedIDs.isEmpty ? String(localized: "none") : concealedIDs.map(AppInfo.displayName(for:)).joined(separator: ", "))")
                 if !controller.unconcealable.isEmpty {
-                    Text("Still visible (out of reach of the native switch): \(controller.unconcealable.map(AppInfo.displayName(for:)).joined(separator: ", "))")
+                    Text("Still visible: \(controller.unconcealable.map(AppInfo.displayName(for:)).joined(separator: ", "))")
                         .foregroundStyle(.orange)
                 }
                 if let error = controller.lastError { Text(error).foregroundStyle(.red) }
