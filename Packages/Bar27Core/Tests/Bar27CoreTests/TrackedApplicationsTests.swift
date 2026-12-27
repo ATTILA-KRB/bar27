@@ -41,3 +41,20 @@ nonisolated(unsafe) private let sample: [Any] = [key("a"), value("a", true), adh
     #expect(plan.toAllow == ["c"], "c turned off by Bar27 and no longer hidden → turned back on")
     #expect(plan.untracked == ["new"])
 }
+
+@Test func addsTheCurrentLocationToAStaleEntry() throws {
+    let old: [String: Any] = ["adhocBinary": ["_0": ["relative": "file:///old/Namer.app/Contents/MacOS/Namer"]]]
+    let list: [Any] = [key("namer"), ["location": key("namer"), "menuItemLocations": [old], "isAllowed": true] as [String: Any], key("a"), value("a", true)]
+    #expect(!TrackedApplications.hasLocation(.bundle("namer"), for: "namer", in: list))
+    let (result, changed) = TrackedApplications.addingLocations(["namer": [.bundle("namer")], "a": [.bundle("a")]], in: list)
+    #expect(changed == ["namer"], "a already lists its location")
+    #expect(TrackedApplications.hasLocation(.bundle("namer"), for: "namer", in: result))
+    let entry = try #require(result[1] as? [String: Any])
+    #expect((entry["menuItemLocations"] as? [Any])?.count == 2, "former location kept")
+    #expect(entry["isAllowed"] as? Bool == true, "switch untouched")
+}
+
+@Test func adhocLocationUsesTheFormatOfMenuBarAgent() {
+    let list: [Any] = [key("m"), ["location": key("m"), "menuItemLocations": [["adhocBinary": ["_0": ["relative": "file:///Apps/My%20App"]]]], "isAllowed": true] as [String: Any]]
+    #expect(TrackedApplications.hasLocation(.adhocBinary(URL(fileURLWithPath: "/Apps/My App", isDirectory: false)), for: "m", in: list))
+}

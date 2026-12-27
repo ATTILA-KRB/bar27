@@ -4,6 +4,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-27
+
+### Added
+- "Repair the Menu Bar" in the Bar27 menu: restarts the macOS process that draws the menu bar and applies the layout again.
+- `--native` also reports whether that process still hears changes and which apps it draws; `--raw` prints the stored entries.
+
+### Fixed
+- Hidden apps could stay in the menu bar, typically after a macOS update: the process that draws the bar no longer heard the changes. Bar27 now detects it and restarts that process.
+- Bar27 looks at the menu bar after each change. An app that is still there although its switch is off is hidden with the fallback method, and is reported if that fails too.
+- An app that was moved, or signed since macOS first saw it, could ignore its switch.
+- The Apps tab could miss apps that have an icon in the menu bar.
+
 ## [0.5.1] - 2026-12-14
 
 ### Fixed

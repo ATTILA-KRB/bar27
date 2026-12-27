@@ -113,3 +113,17 @@ Clicks on the clock, battery or Wi‑Fi are ignored while the assertion is activ
 - **Open finding**: once, on 2026-12-14, MenuBarAgent stopped applying `trackedApplications` changes: Bar27 logged its writes, `--native` reported `file=in sync` (the file on disk did change), yet the bar stayed the same in both states. `killall MenuBarAgent` restored the behavior. Cause unknown; it happened during a session with several installs, `kill -9` and both backends in a row. Bar27 does not detect this state.
 - **Not verified**: the `verify-*` scripts since the logs were translated; two real displays; a VoiceOver pass.
 
+## Switches ignored by MenuBarAgent (2026-12-27, macOS 27.3.1)
+
+- **Symptom**: after the update from 27.0.1 to 27.3.1, Bar27 logs its writes, the file on disk changes, and the bar never moves. Same state as the open finding of 2026-12-14.
+- **Observed**: MenuBarAgent had started at 21:47:30 and the user's `cfprefsd` at 22:02:28 the same evening. After `killall MenuBarAgent` and a launch of Bar27, the bar went from 16 to 7 items.
+- **Cause, reproduced**: MenuBarAgent hears about writes from `cfprefsd`; when that daemon is replaced, the agent hears nothing more. After `pkill -x cfprefsd`, turning every switch back on changed the file and not the bar. Bar27 then restarted the agent at its next `apply` (0.1 s) and the outcome check passed. What replaced `cfprefsd` on the evening of the update is not known. Mechanism first documented by Tuck (github.com/beaugunderson/tuck).
+- **Second case, fixed**: Namer stayed visible with its switch off, even after the restart. Its entry only listed a former build (`menuItemLocations` = `adhocBinary` of an old path) while the installed app is signed by a team. Adding the current location hid it, without restart or assertion.
+- **Inventory**: for a while `AXExtrasMenuBar` had no value for any third-party app, although MenuBarAgent drew them; it came back by itself, also for 0.5.1. Cause unknown. `appsWithIcon` completes the sweep with the apps drawn.
+- **Limit**: a deaf agent is only noticed at the next `apply` (app launched or quit, reveal, layout change), not while nothing happens.
+- **Invariants**:
+  1. A successful write proves nothing. The evidence is what MenuBarAgent draws (`MenuBarAgentHost.drawnApps`), not the app's own `AXExtrasMenuBar`, which keeps hidden items.
+  2. At most one automatic restart per minute (`canRestartAgent`), and only if the agent is older than `cfprefsd` or if **no** expected app left the bar.
+  3. An app that ignores its switch goes to the assertion (`assistedApps`); if it is still there, it is reported in `unconcealable`, not retried.
+  4. An assertion dies with the MenuBarAgent process that holds it: compare the pid before reusing the token.
+- **To watch**: Thaw users report that the assertion hides nothing on the macOS 27.4 beta. The native switch stays the main path.

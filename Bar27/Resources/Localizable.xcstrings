@@ -1606,23 +1606,6 @@
         }
       }
     },
-    "Not tracked by macOS yet: will retry on the next change": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not tracked by macOS yet: will retry on the next change"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore suivie par macOS : réessai au prochain changement"
-          }
-        }
-      }
-    },
     "Notes": {
       "extractionState": "manual",
       "localizations": {
@@ -1840,6 +1823,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notes de version"
+          }
+        }
+      }
+    },
+    "Repair the Menu Bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair the Menu Bar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réparer la barre des menus"
           }
         }
       }
@@ -2099,19 +2099,19 @@
         }
       }
     },
-    "Still visible (out of reach of the native switch): %@": {
+    "Still visible: %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still visible (out of reach of the native switch): %@"
+            "value": "Still visible: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restent visibles (hors de portée de l’interrupteur natif) : %@"
+            "value": "Encore visibles : %@"
           }
         }
       }
@@ -2418,6 +2418,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS 27 masque les icônes par app"
+          }
+        }
+      }
+    },
+    "macOS still shows it: try “Repair the Menu Bar” in the Bar27 menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS still shows it: try “Repair the Menu Bar” in the Bar27 menu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS l’affiche encore : essayez « Réparer la barre des menus » dans le menu de Bar27"
           }
         }
       }

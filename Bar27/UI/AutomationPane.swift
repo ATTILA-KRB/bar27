@@ -19,7 +19,7 @@ struct AutomationPane: View {
         if controller.isDemo {
             ids.formUnion(DemoMode.apps.map(\.bundleID))
         } else {
-            ids.formUnion((controller.lastScan?.items ?? []).map(\.bundleID))
+            ids.formUnion(controller.appsWithIcon.map(\.bundleID))
             ids.formUnion(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap(\.bundleIdentifier))
         }
         ids.subtract(["", menuBarAgentBundleID, Bundle.main.bundleIdentifier ?? ""])

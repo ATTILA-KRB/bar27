@@ -9,6 +9,7 @@
 import AppKit
 import Bar27Core
 import OSLog
+import Security
 
 @MainActor
 enum NativeAllowListBackend {
@@ -57,6 +58,14 @@ enum NativeAllowListBackend {
         TrackedApplications.allowedStates(in: try read())
     }
 
+    /// One line per stored entry, key and value. Diagnostic only (`--native <file> --raw`).
+    static func rawEntries() throws -> [String] {
+        let array = try read()
+        return stride(from: 0, to: array.count - 1, by: 2).map { i in
+            "RAW \(array[i]) => \(array[i + 1])".split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }
+    }
+
     /// Turns off `concealed` (bundleID of the icon's owner, as stored in the layout),
     /// turns back on what Bar27 had turned off and should no longer be.
     /// Returns the apps that MenuBarAgent does not track (system element, icon not yet created).
@@ -65,9 +74,13 @@ enum NativeAllowListBackend {
         var array = try read()
         let states = TrackedApplications.allowedStates(in: array)
         var keys = Set<String>(), untracked = Set<String>()
+        var locations = [String: Set<TrackedApplications.Location>]()
         for id in concealed {
             if let key = TrackedApplications.trackedKey(for: id, states: states, containers: containingBundleIDs(of: id)) {
                 keys.insert(key)
+                if !TrackedApplications.hasLocation(.bundle(id), for: key, in: array), let location = location(of: id) {
+                    locations[key, default: []].insert(location)
+                }
             } else {
                 untracked.insert(id)
             }
@@ -78,15 +91,32 @@ enum NativeAllowListBackend {
         recorded = recorded.union(plan.toDisallow)
         let off = TrackedApplications.settingAllowed(false, for: plan.toDisallow, in: array)
         let on = TrackedApplications.settingAllowed(true, for: plan.toAllow, in: off.array)
-        array = on.array
-        if !off.changed.isEmpty || !on.changed.isEmpty {
+        let moved = TrackedApplications.addingLocations(locations, in: on.array)
+        array = moved.array
+        if !off.changed.isEmpty || !on.changed.isEmpty || !moved.changed.isEmpty {
             try write(array)
+            if !moved.changed.isEmpty { logger.notice("Location updated: \(moved.changed.sorted().joined(separator: " "), privacy: .public)") }
             if !off.changed.isEmpty { logger.notice("Turned off: \(off.changed.sorted().joined(separator: " "), privacy: .public)") }
             if !on.changed.isEmpty { logger.notice("Turned back on: \(on.changed.sorted().joined(separator: " "), privacy: .public)") }
         }
         let final = TrackedApplications.allowedStates(in: array)
         recorded = recorded.intersection(concealed).filter { final[$0] == false }
         return untracked
+    }
+
+    /// Where MenuBarAgent will see the icon of a running app: its bundle ID if a team signed it, otherwise
+    /// its executable. `nil` if it is not running: which copy will be launched is unknown.
+    private static func location(of bundleID: String) -> TrackedApplications.Location? {
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first,
+              let url = app.bundleURL, let executable = app.executableURL
+        else { return nil }
+        var code: SecStaticCode?
+        var info: CFDictionary?
+        guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code,
+              SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+              (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] != nil
+        else { return .adhocBinary(executable) }
+        return .bundle(bundleID)
     }
 
     /// Bundle IDs of the apps that contain `bundleID` (`…/Main.app/Contents/Helpers/Helper.app`),

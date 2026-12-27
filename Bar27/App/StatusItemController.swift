@@ -69,6 +69,7 @@ final class StatusItemController: NSObject {
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Arrange the Bar…"), action: #selector(arrange), keyEquivalent: "").target = self
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(settings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Repair the Menu Bar"), action: #selector(repair), keyEquivalent: "").target = self
         if !Permissions.accessibility {
             menu.addItem(withTitle: String(localized: "Allow Accessibility…"), action: #selector(requestAX), keyEquivalent: "").target = self
         }
@@ -88,6 +89,7 @@ final class StatusItemController: NSObject {
     @objc private func toggleFromMenu() { controller.toggle(); updateIcon() }
     @objc private func revealAll() { controller.set(.revealedAll); updateIcon() }
     @objc private func quit() { quitApp() }
+    @objc private func repair() { controller.repair() }
     @objc private func find() { openFinder() }
     @objc private func selectProfile(_ sender: NSMenuItem) {
         if let id = sender.representedObject as? UUID { controller.activateProfile(id) }

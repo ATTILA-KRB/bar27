@@ -2,7 +2,8 @@
 //  "Allow in the menu bar", Settings > Control Center, macOS 27).
 //  Format taken from Ice (PR #995, TrackedApplications27.swift), GPLv3: flat array
 //  alternating key, value; key `{"bundle": {"_0": id}}`; value `{location, menuItemLocations, isAllowed}`.
-//  Only `isAllowed` of the bundle keys is modified; everything else is returned as is.
+//  Only `isAllowed` of the bundle keys is modified, and a missing icon location is added
+//  (`addingLocations`); everything else is returned as is.
 
 import Foundation
 
@@ -61,6 +62,48 @@ public enum TrackedApplications {
             changed.insert(id)
         }
         return (result, changed)
+    }
+
+    /// How MenuBarAgent names the program that owns an icon (`menuItemLocations`).
+    public enum Location: Hashable, Sendable {
+        /// Signed by a team.
+        case bundle(String)
+        /// Unsigned or ad hoc: the executable.
+        case adhocBinary(URL)
+
+        var plist: [String: Any] {
+            switch self {
+            case .bundle(let id): ["bundle": ["_0": id]]
+            case .adhocBinary(let url): ["adhocBinary": ["_0": ["relative": url.absoluteString]]]
+            }
+        }
+    }
+
+    public static func hasLocation(_ location: Location, for bundleID: String, in array: [Any]) -> Bool {
+        entries(in: array).contains { entry in
+            entry.bundleID == bundleID && locations(of: entry, in: array).contains { ($0 as? NSDictionary)?.isEqual(to: location.plist) == true }
+        }
+    }
+
+    /// Adds the current location of an app's icon to its entry. MenuBarAgent ignores `isAllowed` when the
+    /// entry only lists a former location (app moved, or signed since): the icon would stay visible.
+    /// Known locations are kept.
+    public static func addingLocations(_ wanted: [String: Set<Location>], in array: [Any]) -> (array: [Any], changed: Set<String>) {
+        var result = array
+        var changed = Set<String>()
+        for entry in entries(in: array) {
+            guard let id = entry.bundleID, let missing = wanted[id]?.filter({ !hasLocation($0, for: id, in: array) }), !missing.isEmpty,
+                  var value = array[entry.valueIndex] as? [String: Any]
+            else { continue }
+            value["menuItemLocations"] = locations(of: entry, in: array) + missing.map(\.plist)
+            result[entry.valueIndex] = value
+            changed.insert(id)
+        }
+        return (result, changed)
+    }
+
+    private static func locations(of entry: Entry, in array: [Any]) -> [Any] {
+        (array[entry.valueIndex] as? [String: Any])?["menuItemLocations"] as? [Any] ?? []
     }
 
     public static func decode(_ data: Data) -> [Any]? {

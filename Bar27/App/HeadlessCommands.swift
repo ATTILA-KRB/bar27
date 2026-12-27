@@ -8,7 +8,7 @@ import Bar27Core
 @MainActor
 enum HeadlessCommands {
     static func run(arguments: [String], selfBundleID: String) -> Bool {
-        // --native <file> [off|on <bundleID>]: reads/toggles the native switch, writes the result to <file>
+        // --native <file> [off|on <bundleID>] [--raw]: reads/toggles the native switch, writes the result to <file>
         // (launched via `open` to get the app's TCC identity, not the terminal's).
         if let i = arguments.firstIndex(of: "--native"), arguments.count > i + 1 {
             let out = URL(fileURLWithPath: arguments[i + 1])
@@ -25,6 +25,10 @@ enum HeadlessCommands {
                 }
                 for (id, allowed) in try NativeAllowListBackend.states().sorted(by: { $0.key < $1.key }) { text += "\(id) \(allowed)\n" }
                 text += "recorded=\(NativeAllowListBackend.recorded.sorted())\n"
+                text += "agent=\(MenuBarAgentHost.isDeaf ? "deaf (older than cfprefsd)" : "listening")\n"
+                text += "drawn=\(MenuBarAgentHost.drawnAppsSync().map { "\($0.sorted())" } ?? "unreadable")\n"
+                // Entries as MenuBarAgent stores them: several per app, or keyed by something else than a bundle ID.
+                if arguments.contains("--raw") { text += try NativeAllowListBackend.rawEntries().joined(separator: "\n") + "\n" }
                 // The file, read without cfprefsd: a difference means the writes did not reach the disk.
                 if let file = NativeAllowListBackend.fileStates() {
                     let stale = try NativeAllowListBackend.states().filter { file[$0.key] != $0.value }.keys.sorted()
